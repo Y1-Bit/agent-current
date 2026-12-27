@@ -4,6 +4,12 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.2.0
+
+- Added: check the code with the linter, the type checker and the tests before a build, and recommend a
+  missing tool in one line ([source](https://code.claude.com/docs/en/best-practices)).
+- Added as an option: install the missing checks, only after a yes.
+
 ## 0.1.0
 
 The first set, for a trial. All sources are in

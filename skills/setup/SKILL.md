@@ -19,6 +19,9 @@ what everybody else sees.
 Change nothing yet. Work from the root of the repository. Find:
 
 - the languages, and the exact commands to install, start, test, lint and check types;
+- which checks are missing: a linter, a type checker (where the language has one), tests, and one
+  command that runs them. Also tools the setup calls that are not installed here, such as `gh`,
+  `glab` or `jq`;
 - the default branch, and whether the remote is GitHub or GitLab (none: use GitHub's paths);
 - every file from the table below that already exists, and also `.claude/rules/`, `CLAUDE.local.md`,
   `.claude/settings.json`, `.claude/skills/verify/` and pull request templates under other names;
@@ -39,12 +42,14 @@ Extras, only if the person ticks them (`references/extras.md`):
 | Extra | Offer when |
 | --- | --- |
 | Deny rules in `.claude/settings.json` | always |
-| `scripts/check.sh` and a Stop hook that runs it | the project already has tests, a linter or a type checker |
+| Missing checks: install a linter, a type checker or a test runner | one of them is missing and there is code to check |
+| `scripts/check.sh` and a Stop hook that runs it | the project has tests, a linter or a type checker, or gets one now |
 | Review of every pull request in GitHub Actions | the remote is GitHub |
 
 ## 2. Ask once
 
-Show the list of files: new, existing, and in one line what changes in each. Then ask with
+Show the list of files: new, existing, and in one line what changes in each. Under it, one short line
+for each missing tool: its name, what it catches here, the install command. Then ask with
 AskUserQuestion, both questions in one call:
 
 1. **Add** (recommended if files exist): the project's own rules stay, ours are added beside them.
@@ -56,7 +61,8 @@ On Cancel, stop without writing anything.
 
 ## 3. Back up
 
-Run this with every file you are about to create or change, the extras included:
+Run this with every file you are about to create or change, the extras included. If a
+tool will be installed, that means the package file and its lockfile too:
 
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/backup.sh" AGENTS.md CLAUDE.md REVIEW.md …
@@ -96,6 +102,7 @@ Short, in this order:
 - **Blocked for real**: deny rules, the Stop hook, the Action. Only what was installed, with the
   limits from `references/extras.md`. If nothing was, say so;
 - **Only read by Claude**: everything in the Markdown files;
+- **Still missing**: each tool that was recommended and not installed, in one line with its command;
 - what the person does by hand: paste `docs/COORDINATOR.md` into the Claude Project's
   instructions, add the Action's secret, protect the default branch;
 - what you could not run or were not sure of;

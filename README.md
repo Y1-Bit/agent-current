@@ -52,8 +52,8 @@ Only the skill: `npx skills add Y1-Bit/agent-current`.
 | Pull or merge request template | why, what changed, how it was checked, decisions, risk, how to revert |
 | `.claude/skills/verify/` | how to run this project and show that a change works |
 
-If you tick them: deny rules, a check script with a Stop hook, and a review of every pull request in
-GitHub Actions. These block something. The Markdown files are only read by Claude, and the report at
+If you tick them: missing checks (a linter, a type checker, tests), deny rules, a check script with a
+Stop hook, and a review of every pull request in GitHub Actions. The Markdown files are only read by Claude, and the report at
 the end says which is which.
 
 ## Where the practices come from
@@ -61,6 +61,13 @@ the end says which is which.
 Mainly from published articles and official documentation, listed with their dates in
 [practices.md](skills/setup/references/practices.md). A practice from hands-on experience is welcome
 too, and is labelled as experience there. So far there are none.
+
+## Outside tools
+
+The setup leans on tools that check code before a build: a linter, a type checker, a test runner. If
+your project lacks one, the skill recommends it in one line, with what it catches and how to install it,
+and installs it only if you agree. `AGENTS.md` asks agents to do the same later. `gh` or `glab` is needed
+to work with pull requests, and `jq` to check the settings files.
 
 ## Your own rules
 

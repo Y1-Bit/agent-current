@@ -28,6 +28,10 @@ Leave the section out if there is nothing.}}
 - **Show that it works.** Passing tests are not enough: go through the change as a user would, with
   the `verify` skill, and keep the output or a screenshot for the pull request.
   ([why](https://claude.dev/blog/rethinking-claude-code-best-practices/))
+- **Check the code before you build it.** Run the linter, the type checker and the tests first. If the
+  project lacks a check that the work needs, or a tool is not installed, recommend it in one line: its
+  name, what it would catch, the install command. Install it only after a yes.
+  ([why](https://code.claude.com/docs/en/best-practices))
 - **Do not loosen a check to pass it.** If a test or a lint rule is wrong, say so and ask.
 - **Fix bad examples.** If the code teaches the wrong pattern, propose fixing that code rather than
   adding a rule against it here. ([why](https://grok.com/news/reinvent-the-sdlc-around-superintelligence))

@@ -1,7 +1,7 @@
 # Extras
 
-These are the parts that block something. None of them runs in the cloud threads of a Claude Project,
-except the Action, which runs on GitHub.
+These are the parts that check or block something. Deny rules and the Stop hook do not work in the cloud
+threads of a Claude Project. The Action runs on GitHub.
 
 ## Deny rules
 
@@ -38,6 +38,33 @@ deploys or deletes shared data here.
 **Limits to report.** A Bash rule matches the text of the command, so a script or `sh -c '…'` gets
 past it, and a `Read` rule does not stop `source .env`. Branch protection, and credentials the agent
 does not have, are what hold.
+
+## Missing checks
+
+The review, the Stop hook and the verify skill lean on outside tools: without a linter, a type checker
+or tests, nothing but reading finds a mistake before the build. Recommend at most one tool of each
+kind, the one that fits what the project already uses. Usual choices, if it uses none:
+
+| Language | Linter and formatter | Types | Tests |
+| --- | --- | --- | --- |
+| JavaScript, TypeScript | ESLint or Biome | `tsc --noEmit` | Vitest, or `node --test` |
+| Python | Ruff | mypy or Pyright | pytest |
+| Go | golangci-lint | the compiler: `go vet ./...` | `go test ./...` |
+| Rust | Clippy | the compiler: `cargo check` | `cargo test` |
+
+Take the install command from the tool's own page, not from memory. If the person ticked this extra:
+
+1. Install the tool as a development dependency with the project's package manager. A program for the
+   whole computer, such as `gh` or `jq`, needs a separate yes: show its command.
+2. Start with the tool's recommended rules. Add a stricter rule later, when a mistake repeats.
+3. Run it. If the old code fails, do not fix or silence it unasked: show how many findings there are and
+   ask whether to fix them now or to check only changed files.
+4. Put its command into `AGENTS.md` and `scripts/check.sh`.
+
+Rules for the architecture and for one project's own mistakes are a separate job: `setup-guardrails` in
+[Y1-Bit/agent-skills](https://github.com/Y1-Bit/agent-skills).
+
+**Limits to report.** An installed tool blocks nothing until the Stop hook or CI runs it.
 
 ## `scripts/check.sh` and the Stop hook
 
@@ -84,8 +111,3 @@ Copy `templates/claude-review.yml` to `.github/workflows/claude-review.yml`. The
 
 **Limits to report.** The review comments; it does not stop a merge. Pull requests from forks get no
 secret, so they are not reviewed. On GitLab this workflow does not run.
-
-## Linters
-
-Not installed here. `setup-guardrails` in
-[Y1-Bit/agent-skills](https://github.com/Y1-Bit/agent-skills) does that.
