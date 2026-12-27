@@ -1,6 +1,7 @@
 ---
 name: setup
 description: Writes a project's agent files (AGENTS.md, CLAUDE.md, REVIEW.md, coordinator instructions, pull request template, verify skill) from current practices, after a backup, merging with rules that are already there. Use when asked to set up, prepare or update a project for Claude Code or other coding agents.
+argument-hint: "[local | cloud]"
 license: MIT
 allowed-tools: Bash(bash "${CLAUDE_SKILL_DIR}/scripts/backup.sh" *) Bash(bash "${CLAUDE_SKILL_DIR}/scripts/check-result.sh" *)
 ---
@@ -14,6 +15,10 @@ Tell the person which step you are on in one short line at the start of each: re
 writing each file, checking. A panel draws the same steps where the plugin can draw; these lines are
 what everybody else sees. Read the rules with the Read tool, and create and change files with Write and
 Edit, one file in each call and not all in one script, so that the person can follow the panel.
+
+Typed after the command: "$ARGUMENTS". `local` or `cloud` answers where Claude works on this project, so
+do not ask that. If it is empty, use the saved answer or ask (step 2). If it is anything else, say that it
+is unknown and ask.
 
 ## 1. Look
 
@@ -74,7 +79,7 @@ catches here and its install command:
 > - ESLint catches unused variables and wrong calls: `npm install --save-dev eslint`
 > - Sentry is used here, but Claude cannot read it: `claude mcp add …`
 
-**Then ask** with AskUserQuestion. First call, both questions together:
+**Then ask** with AskUserQuestion, only what is still open. First call:
 
 1. **Where does Claude work on this project?** The answer decides what is offered next.
    - **On a computer** (first): the terminal, the desktop app, an editor. Claude reviews before each
@@ -83,15 +88,15 @@ catches here and its install command:
      the threads of a Claude Project. A review on the server needs a token from the person.
    - **Both**.
 
-   Leave this question out if `AGENTS.md` has a line `agent-current:works` from an earlier run, and use
-   that answer, unless the person asks to change it.
-2. **Add** (recommended if files exist): the project's own rules stay, ours are added beside them.
-   **Overwrite**: the listed files are replaced; settings files are still merged. **Cancel**.
-   In a project with none of these files, offer **Write** and **Cancel**.
+   Leave this question out if the command came with `local` or `cloud`, or if `AGENTS.md` has a line
+   `agent-current:works` from an earlier run. The word after the command wins over that line.
+2. Only if some of the files exist: **Add** (recommended): the project's own rules stay, ours are added
+   beside them. **Overwrite**: the listed files are replaced; settings files are still merged. **Cancel**.
 
 On Cancel, stop without writing anything.
 
-Second call, only with what fits the answer to the first question and is not there yet:
+Second call, with what fits the place and is not there yet. If the place was known from the start, put these
+into the first call:
 
 1. Which extras to include, up to four, several can be ticked. For the review on the server say what it
    costs: a token that the person adds, and the limits of their subscription or API billing for each request.

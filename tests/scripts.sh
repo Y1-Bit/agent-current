@@ -46,7 +46,12 @@ fails "refuses an empty list" backup
 
 # The check
 rm CLAUDE.md
-printf '# P\n<!-- agent-current:begin rules -->\nr\n<!-- agent-current:end rules -->\n' >AGENTS.md
+rules() { printf '# P\n<!-- agent-current:begin rules -->\n<!-- agent-current:works %s -->\nr\n<!-- agent-current:end rules -->\n' "$1" >AGENTS.md; }
+rules somewhere
+fails "an unknown place where Claude works" check AGENTS.md
+rules cloud
+passes "work in the cloud" check AGENTS.md
+rules local
 printf '@AGENTS.md\n' >CLAUDE.md
 passes "good files pass" check AGENTS.md CLAUDE.md
 printf '@AGENTS.md\n' >>CLAUDE.md
@@ -67,3 +72,9 @@ fails "a file that was not written" check nothing.md
 rm CLAUDE.md && ln -s AGENTS.md CLAUDE.md
 printf '@AGENTS.md\n' >>AGENTS.md
 fails "a linked file that includes itself" check CLAUDE.md
+
+# The command: only local and cloud, and the text after it reaches the skill
+skill="$scripts/../SKILL.md"
+grep -qx 'argument-hint: "\[local | cloud\]"' "$skill" || die "the hint of the command"
+grep -qF '"$ARGUMENTS"' "$skill" || die "the word after the command reaches the skill"
+echo "OK     the command takes local or cloud"

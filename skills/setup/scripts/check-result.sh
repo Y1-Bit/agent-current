@@ -23,6 +23,10 @@ for path in "$@"; do
       begin=$(count 'agent-current:begin rules' "$path")
       end=$(count 'agent-current:end rules' "$path")
       [ "$begin" = 1 ] && [ "$end" = 1 ] || problem "$path: expected one block of rules, found $begin begin and $end end markers"
+      if [ "$path" = AGENTS.md ]; then
+        works=$(grep -cE '<!-- agent-current:works (local|cloud|both) -->' "$path" || true)
+        [ "$works" = 1 ] || problem "$path: expected one line agent-current:works with local, cloud or both"
+      fi
       ;;
     CLAUDE.md)
       if [ -L CLAUDE.md ] || { [ -L AGENTS.md ] && [ "$(readlink AGENTS.md)" = CLAUDE.md ]; }; then

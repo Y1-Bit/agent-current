@@ -13,7 +13,7 @@ of 2026-12-23, as retold there.
 - Changed: the review is local by default, with no token, on GitHub and GitLab. The job on the server is an
   option that states its cost; without a token it passes and says so.
 - Added: the setup asks whether Claude works on a computer, in the cloud or both, offers what fits, and
-  remembers the answer for the next run.
+  remembers the answer for the next run. `/agent-current:setup local` and `cloud` answer it at once.
 - Added: `/security-review` for a high-risk change ([source](https://code.claude.com/docs/en/commands)).
 - Added: the scripts are tested on macOS and Windows too. With a GitLab remote the coordinator file is
   left out, because Claude Projects take code only from github.com.

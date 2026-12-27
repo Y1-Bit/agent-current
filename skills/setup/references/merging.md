@@ -36,7 +36,7 @@ and risky folders, still come from the project. Settings files are merged in bot
    template, the verify skill): add missing sections only.
 4. If nothing differs, do not write the file. Say that it is up to date.
 5. The line `agent-current:works` keeps where Claude works on this project. It is an answer of the person:
-   use it, and change it only when they ask. If a block has no such line, ask once and add it.
+   use it, and change it only when they ask or type `local` or `cloud` after the command. If a block has no such line, ask once and add it.
 6. Text that was fitted to the project, such as a filled-in command or a rule the person chose instead of
    ours, is not a difference.
 

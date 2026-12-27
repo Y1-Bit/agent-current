@@ -8,7 +8,9 @@ It is one Claude Code command. It looks at the project, asks where you work with
 files and says what each of them really does. Run it again later to bring the project up to date.
 
 ```
-/agent-current:setup
+/agent-current:setup          asks where you work with Claude
+/agent-current:setup local    on a computer
+/agent-current:setup cloud    in the cloud
 ```
 
 ![The panel during a setup: it reads the rules, makes a backup, writes six files, and ends with "agent-current is set up". Redrawn from a real run, at double speed.](assets/panel.gif)
@@ -99,7 +101,9 @@ The scripts are tested on Linux, macOS and Windows. On Windows they need Git Bas
 
 ## On a computer or in the cloud
 
-The setup asks where Claude works on the project and offers what fits. The next run remembers the answer.
+The setup asks where Claude works on the project, or takes it from the command (`local`, `cloud`), and
+offers what fits. The next run remembers the answer. If the project already has such files, it also asks
+whether to add to them or to overwrite them.
 
 | | On a computer | In the cloud |
 | --- | --- | --- |
@@ -109,7 +113,7 @@ The setup asks where Claude works on the project and offers what fits. The next 
 | Review on the server | | offered; needs a token |
 | `docs/COORDINATOR.md` | | written, if the code is on github.com |
 
-"Both" gives you all of it.
+Answer "Both" to get all of it.
 
 ### Do I need a token?
 
