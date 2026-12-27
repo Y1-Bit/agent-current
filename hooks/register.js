@@ -26,10 +26,12 @@ const RULES = {
   ],
 }
 const USUAL_RULES = 8 // what a run without extras reads
-// Only a command that runs the script, not one that reads it: at the start of a command, after bash or by itself.
+// Only a command that runs our script, not a script of the project with the same name, and not one
+// that reads it: at the start of a command, after bash or by itself.
 const running = (script) => new RegExp('(?:^|[;&|(\\n])\\s*(?:(?:ba)?sh\\s+)?(?:"[^"\\n]*|\'[^\'\\n]*|[^\\s"\';&|]*)' + script + '["\'\\s;&|)]')
 const BACKUP = running('backup\\.sh')
 const CHECK = running('check-result\\.sh')
+const OURS = /skills[\\/]setup\b/
 const NO_LIST =
   'The person has not seen the list yet. First send it as a message: each file, new or existing, with what ' +
   'changes in it, and each missing tool. Then ask this question again.'
@@ -281,8 +283,8 @@ export function register(on) {
   on('tool.call', { tool: ['Read', 'Bash'] }, async ($, e, next) => {
     if (!run || run.isOver) return next(e)
     const text = String(e.tool === 'Read' ? e.file_path : e.command)
-    if (e.tool === 'Bash' && BACKUP.test(text + '\n')) return backUp($, e, next)
-    if (e.tool === 'Bash' && CHECK.test(text + '\n')) return check($, e, next)
+    if (e.tool === 'Bash' && OURS.test(text) && BACKUP.test(text + '\n')) return backUp($, e, next)
+    if (e.tool === 'Bash' && OURS.test(text) && CHECK.test(text + '\n')) return check($, e, next)
     const result = await next(e)
     const rules = rulesIn(text)
     if (rules.length > 0 && !failed(result)) {

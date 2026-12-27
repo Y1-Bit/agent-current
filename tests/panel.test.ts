@@ -103,13 +103,14 @@ test('a failed check sends it back to writing', async ($, on) => {
   expect(await ui.find({ type: 'Text', text: /something to fix/ })).toBeDefined()
 })
 
-test('reading the scripts is not running them', async ($, on) => {
+test('reading the scripts, or running one of the project, is not running them', async ($, on) => {
   const clock = mock.clock(on)
   stub(on)
   const ui = await $.ui.mount(BAND)
   await $.skill.prompt(LOADED)
   await $.tool.call({ tool: 'Read', file_path: SKILL + '/scripts/backup.sh' })
   await $.tool.call({ tool: 'Bash', command: 'cat ' + SKILL + '/scripts/backup.sh "' + SKILL + '/scripts/check-result.sh"' })
+  await $.tool.call({ tool: 'Bash', command: 'bash scripts/backup.sh && ./db-backup.sh' })
   await clock.advance(800)
   expect(await ui.find({ type: 'Text', text: /failed|to fix/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /○ Back up/ })).toBeDefined()
