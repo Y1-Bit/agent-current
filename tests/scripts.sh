@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# backup.sh, its restore script and check-result.sh, in a scratch project.
+set -euo pipefail
+scripts=$(cd "$(dirname "$0")/../skills/setup/scripts" && pwd)
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+cd "$dir"
+
+die() { echo "FAILED $1"; exit 1; }
+passes() { local name=$1; shift; "$@" >out 2>&1 || { cat out; die "$name"; }; echo "OK     $name"; }
+fails() { local name=$1; shift; if "$@" >out 2>&1; then cat out; die "$name"; fi; echo "OK     $name"; }
+backup() { bash "$scripts/backup.sh" "$@"; }
+check() { bash "$scripts/check-result.sh" "$@"; }
+
+# Backup and restore
+printf 'my rules\n' >AGENTS.md
+ln -s AGENTS.md CLAUDE.md
+mkdir -p "docs/a b"
+printf 'spaces\n' >"docs/a b/c.md"
+passes "backs up files, a link and a path with spaces" backup AGENTS.md CLAUDE.md "docs/a b/c.md" REVIEW.md .github/x.md
+grep -q '^new     REVIEW.md$' out || die "a missing file is noted as new"
+restore=$(sed -n 's/^To undo everything: bash //p' out)
+printf 'changed\n' >AGENTS.md
+rm CLAUDE.md && printf 'a file now\n' >CLAUDE.md
+printf 'x\n' >"docs/a b/c.md"
+printf 'ours\n' >REVIEW.md
+passes "restores" bash "$restore"
+[ "$(cat AGENTS.md)" = "my rules" ] || die "the text is back"
+[ "$(readlink CLAUDE.md)" = AGENTS.md ] || die "the link is back"
+[ "$(cat "docs/a b/c.md")" = spaces ] || die "the path with spaces is back"
+[ ! -e REVIEW.md ] || die "the new file is gone"
+[ "$(cat .agent-current/backup/*/replaced-*/REVIEW.md)" = ours ] || die "what was replaced is kept"
+passes "a second backup gets its own folder" backup AGENTS.md
+[ "$(find .agent-current/backup -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 2 ] || die "two backups"
+git init -q . && [ -z "$(git status --porcelain .agent-current)" ] || die "copies stay out of git"
+fails "refuses a path outside the project" backup ../x
+fails "refuses an absolute path" backup /etc/hosts
+fails "refuses a folder" backup docs
+fails "refuses an empty list" backup
+
+# The check
+rm CLAUDE.md
+printf '# P\n<!-- agent-current:begin rules -->\nr\n<!-- agent-current:end rules -->\n' >AGENTS.md
+printf '@AGENTS.md\n' >CLAUDE.md
+passes "good files pass" check AGENTS.md CLAUDE.md
+printf '@AGENTS.md\n' >>CLAUDE.md
+fails "the include line twice" check CLAUDE.md
+printf '<!-- agent-current:begin rules -->\nr\n<!-- agent-current:end rules -->\n' >>AGENTS.md
+fails "a second block of rules" check AGENTS.md
+printf 'Test: `{{…}}`\n' >verify.md
+fails "a gap left in a template" check verify.md
+printf 'x: ${{ github.ref }}\n' >w.yml
+passes "an expression of GitHub Actions is not a gap" check w.yml
+printf '{"permissions":{"deny":["a","a"]}}' >s.json
+fails "a rule twice in the settings" check s.json
+printf '{"hooks":{}}' >s.json
+passes "settings without rules" check s.json
+printf '{' >s.json
+fails "broken JSON" check s.json
+fails "a file that was not written" check nothing.md
+rm CLAUDE.md && ln -s AGENTS.md CLAUDE.md
+printf '@AGENTS.md\n' >>AGENTS.md
+fails "a linked file that includes itself" check CLAUDE.md

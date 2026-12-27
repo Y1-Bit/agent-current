@@ -1,0 +1,39 @@
+# Claude reviews every pull request by REVIEW.md of the target branch, so a pull request cannot change
+# the rules it is reviewed by. Needs the Claude GitHub App (https://github.com/apps/claude) and the
+# secret CLAUDE_CODE_OAUTH_TOKEN, or ANTHROPIC_API_KEY with `anthropic_api_key` below.
+name: Claude review
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: ${{ !github.event.pull_request.draft && !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - name: Take REVIEW.md from the target branch
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE"
+          git show FETCH_HEAD:REVIEW.md > REVIEW.md || rm -f REVIEW.md
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: 'https://github.com/anthropics/claude-plugins-official.git'
+          plugins: 'code-review@claude-plugins-official'
+          prompt: |
+            /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+
+            Read REVIEW.md in the working directory first and follow it: what is Important, how many nits, what to leave out.
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'

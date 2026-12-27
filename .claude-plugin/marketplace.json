@@ -1,0 +1,12 @@
+{
+  "name": "agent-current",
+  "description": "Keeps a project's Claude workflow configuration current with the best practices from published articles.",
+  "owner": { "name": "Y1-Bit" },
+  "plugins": [
+    {
+      "name": "agent-current",
+      "source": "./",
+      "description": "Keeps a project's Claude workflow configuration current with the best practices from published articles."
+    }
+  ]
+}
