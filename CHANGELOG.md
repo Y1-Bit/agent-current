@@ -15,6 +15,8 @@ of 2026-12-23, as retold there.
   left out, because Claude Projects take code only from github.com.
 - Added as options: principles in `docs/`, a speed target.
 - Added as one-line recommendations: services that Claude cannot reach, and one recurring chore.
+- Fixed: the question waits until the list of files and missing tools was shown; the panel no longer takes
+  reading the backup script for running it, and says "is set up" only at the very end.
 - Changed: for a complex feature, a short video is offered as well as an interactive page.
 
 ## 0.3.0

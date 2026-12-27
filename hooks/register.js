@@ -1,7 +1,8 @@
 // Draws the progress of the setup skill above the prompt. Every step comes from something that really
 // happened: the skill was loaded, a rule was read, backup.sh or check-result.sh answered, a file on the
 // disk changed. Several files can change in one command, so the panel shows what happened one by one,
-// a moment later. It changes no tool call and no result.
+// a moment later. It holds one call, once: the question to the person, if they have not seen the list of
+// files it is about. It changes no other call and no result.
 import { drawPanel } from './panel.js'
 
 const PLUGIN = 'agent-current'
@@ -25,8 +26,13 @@ const RULES = {
   ],
 }
 const USUAL_RULES = 8 // what a run without extras reads
-const BACKUP = /setup\/scripts\/backup\.sh/
-const CHECK = /setup\/scripts\/check-result\.sh/
+// Only a command that runs the script, not one that reads it: at the start of a command, after bash or by itself.
+const running = (script) => new RegExp('(?:^|[;&|(\\n])\\s*(?:(?:ba)?sh\\s+)?(?:"[^"\\n]*|\'[^\'\\n]*|[^\\s"\';&|]*)' + script + '["\'\\s;&|)]')
+const BACKUP = running('backup\\.sh')
+const CHECK = running('check-result\\.sh')
+const NO_LIST =
+  'The person has not seen the list yet. First send it as a message: each file, new or existing, with what ' +
+  'changes in it, and each missing tool. Then ask this question again.'
 
 const fresh = () => ({
   // What is drawn
@@ -41,6 +47,7 @@ const fresh = () => ({
   queue: [],
   current: null,
   known: new Set(), // rules and files already put in the queue
+  isHeld: false, // the question was held back once
   root: '', // the project's folder
   before: new Map(), // path -> its text at the backup, null if there was no file
   isLooking: false,
@@ -60,7 +67,11 @@ export function progress(run) {
 
 /** Reads backup.sh's lines: "copied  path", "new     path", "Project: folder" and "Backup: folder". */
 export function readBackup(text) {
-  const files = [...text.matchAll(/^(?:copied|new)\s+(.+?)(?: \(a link to .*\))?$/gm)].map((match) => match[1])
+  const files = [...text.matchAll(/^(copied|new)\s+(.+?)( \(a link to .*\))?$/gm)].map(([, state, path, link]) => ({
+    path,
+    isNew: state === 'new',
+    isLink: link !== undefined,
+  }))
   const value = (name) => new RegExp('^' + name + ': (.+)$', 'm').exec(text)?.[1] ?? ''
   return { files, folder: value('Backup'), root: value('Project') }
 }
@@ -68,10 +79,12 @@ export function readBackup(text) {
 /** The rules that a Read path or a shell command opens. */
 export function rulesIn(text) {
   const path = text.replaceAll('\\', '/')
-  if (!/skills\/setup\b/.test(path)) return []
+  const isInSkill = /skills\/setup\b/.test(path)
   return Object.entries(RULES).flatMap(([folder, names]) => {
     if (path.includes(folder + '/*')) return names
-    return names.filter((name) => new RegExp('(^|[^\\w-])' + name.replace('.', '\\.') + '(?![\\w-])').test(path))
+    // Outside the skill's folder a bare name such as check.sh can be the project's own file.
+    const before = isInSkill ? '(?:^|[^\\w-])' : '(?:^|[^\\w-])' + folder + '/'
+    return names.filter((name) => new RegExp(before + name.replace('.', '\\.') + '(?![\\w-])').test(path))
   })
 }
 
@@ -141,6 +154,21 @@ function catchUp() {
   }
 }
 
+/** Whether Claude has written a list that names the files. True when that cannot be told. */
+async function hasSeenList($) {
+  try {
+    const messages = await $.session.messages({ last: 40 })
+    return messages.some(
+      ({ role, text }) =>
+        role === 'assistant' &&
+        /(?:AGENTS|CLAUDE|REVIEW)\.md/.test(text) &&
+        (text.match(/^[\s>]*(?:[-*|]|\d+\.)\s/gm) ?? []).length >= 2,
+    )
+  } catch {
+    return true
+  }
+}
+
 async function textOnDisk($, path) {
   try {
     return await $.fs.read(run.root + '/' + path)
@@ -159,6 +187,11 @@ async function lookAtFiles($) {
     const now = await textOnDisk($, path)
     if (run !== looked) return
     if (now !== null && now !== before) addFile(path)
+  }
+  // Every file is written, and Claude looks them over and tries the commands.
+  if (looked.phase === 'write' && [...looked.before.keys()].every((path) => looked.known.has(path))) {
+    if (!looked.known.has('checking')) addPhase('check')
+    looked.known.add('checking')
   }
   looked.isLooking = false
 }
@@ -203,11 +236,16 @@ async function backUp($, e, next) {
     return result
   }
   run.root = root
-  for (const path of files) if (!run.before.has(path)) run.before.set(path, await textOnDisk($, path))
+  for (const { path, isNew, isLink } of files) {
+    if (run.before.has(path)) continue
+    // The copy, not the file: the same command may have gone on to write it. The copy of a link leads nowhere.
+    const copy = isLink ? path : folder + '/files/' + path
+    run.before.set(path, isNew ? null : await textOnDisk($, copy))
+  }
   addPhase('write')
   add(1, () => {
     run.backup = run.backup || folder
-    for (const path of files) if (!run.files.has(path)) run.files.set(path, 'waiting')
+    for (const { path } of files) if (!run.files.has(path)) run.files.set(path, 'waiting')
   })
   return result
 }
@@ -218,7 +256,7 @@ async function check($, e, next) {
   show($)
   const result = await next(e)
   if (failed(result) || !textOf(result).includes('All files are fine')) {
-    addPhase('write', 'The check found something to fix')
+    addPhase('check', 'The check found something to fix')
     return result
   }
   run.isOver = true
@@ -243,8 +281,8 @@ export function register(on) {
   on('tool.call', { tool: ['Read', 'Bash'] }, async ($, e, next) => {
     if (!run || run.isOver) return next(e)
     const text = String(e.tool === 'Read' ? e.file_path : e.command)
-    if (BACKUP.test(text)) return backUp($, e, next)
-    if (CHECK.test(text)) return check($, e, next)
+    if (e.tool === 'Bash' && BACKUP.test(text + '\n')) return backUp($, e, next)
+    if (e.tool === 'Bash' && CHECK.test(text + '\n')) return check($, e, next)
     const result = await next(e)
     const rules = rulesIn(text)
     if (rules.length > 0 && !failed(result)) {
@@ -269,6 +307,10 @@ export function register(on) {
 
   on('tool.call', { tool: 'AskUserQuestion' }, async ($, e, next) => {
     if (!run || run.isOver) return next(e)
+    if (!run.isHeld && run.before.size === 0 && !(await hasSeenList($))) {
+      run.isHeld = true
+      return { deny: NO_LIST }
+    }
     catchUp()
     run.note = 'Waiting for your answer'
     show($)

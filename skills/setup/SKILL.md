@@ -13,7 +13,7 @@ Write the files in the language of the project's existing instructions, or in En
 Tell the person which step you are on in one short line at the start of each: reading, backup,
 writing each file, checking. A panel draws the same steps where the plugin can draw; these lines are
 what everybody else sees. Read the rules with the Read tool, and create and change files with Write and
-Edit, one file at a time, so that the person can follow the panel.
+Edit, one file in each call and not all in one script, so that the person can follow the panel.
 
 ## 1. Look
 
@@ -53,14 +53,17 @@ Extras, only if the person ticks them (`references/extras.md`):
 | Principles: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md` | the project has users or several people, and none of these files |
 | A speed target | speed matters to its users and nothing measures it |
 
-## 2. Ask once
+## 2. Show the list, then ask once
 
 **Nothing to change** (an earlier run left its blocks and every file already follows its template):
 do not ask, back up or write. Say that the project is up to date, name in one line each the extras and
 tools it does not have, and stop.
 
-Otherwise show the list of files: new, existing, and in one line what changes in each. Under it, one
-short line for each missing tool: its name, what it catches here, the install command. Like this:
+Otherwise do two things, in this order.
+
+**First, send the list as a message.** The person decides by it, and a summary such as "5 files, 1 tool
+missing" does not replace it. Every file has its own line, and so does every missing tool with what it
+catches here and its install command:
 
 > **Files**
 > - `AGENTS.md`: new, with the project's commands and our rules
@@ -70,9 +73,7 @@ short line for each missing tool: its name, what it catches here, the install co
 > - ESLint catches unused variables and wrong calls: `npm install --save-dev eslint`
 > - Sentry is used here, but Claude cannot read it: `claude mcp add …`
 
-Send this list as a message of its own, before the question. A list only inside the question or only in
-the report does not count: the person decides by it. Then ask with AskUserQuestion, all questions
-in one call:
+**Then ask** with AskUserQuestion, all questions in one call:
 
 1. **Add** (recommended if files exist): the project's own rules stay, ours are added beside them.
    **Overwrite**: the listed files are replaced; settings files are still merged. **Cancel**.
@@ -111,13 +112,16 @@ Read `references/extras.md` for the ticked extras.
 
 ## 5. Check
 
+1. Run the commands you wrote down: the ones in `AGENTS.md`, the verify steps, `scripts/check.sh`.
+2. Read the diff once for rules of the project that got lost or now say the opposite of ours.
+3. Last, with every file you wrote:
+
 ```bash
 bash "${CLAUDE_SKILL_DIR}/scripts/check-result.sh" AGENTS.md CLAUDE.md REVIEW.md …
 ```
 
-Name the files you wrote. Fix what it reports and run it again until it passes. Read the diff once
-for rules of the project that got lost or now say the opposite of ours. Then run the commands you
-wrote down: the ones in `AGENTS.md`, the verify steps, `scripts/check.sh`.
+Fix what it reports and run it again until it passes. The panel then says that the project is set up, so
+nothing may be left to do but the report.
 
 ## 6. Report
 

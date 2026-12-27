@@ -11,6 +11,8 @@ files and says what each of them really does. Run it again later to bring the pr
 /agent-current:setup
 ```
 
+![The panel during a setup: it reads the rules, makes a backup, writes six files, and ends with "agent-current is set up". Redrawn from a real run, at double speed.](assets/panel.gif)
+
 ## Practices in this version
 
 Version 0.4.0. Sources and dates are in [practices.md](skills/setup/references/practices.md), changes in
@@ -103,7 +105,7 @@ the settings files.
 
 While the command runs, a panel above the prompt shows the rules being read, the backup and each file.
 It is a [mod](https://code.claude.com/docs/en/plugins/mods/overview), so it needs Claude Code 2.1.287 or
-later in the terminal, the desktop app or VS Code. Elsewhere Claude names the steps in text.
+later in the terminal, the desktop app or VS Code. Elsewhere Claude names the steps in text. The recording at the top is redrawn from a real run, at double speed.
 
 ## Contributing
 
