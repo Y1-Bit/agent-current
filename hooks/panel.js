@@ -28,7 +28,7 @@ function title({ Text }, run) {
 }
 
 function bar({ Text }, run, width) {
-  const cells = (run.phase === 'done' ? 1 : run.shown) * width
+  const cells = (run.phase === 'done' ? 1 : run.bar) * width
   const full = Math.floor(cells)
   const part = PARTS[Math.floor((cells - full) * 8)]
   return Text({
@@ -38,7 +38,7 @@ function bar({ Text }, run, width) {
 }
 
 function detail(run, phase) {
-  if (phase === 'read') return run.rules.length > 0 ? run.rules[run.rules.length - 1].replace(/\.md$/, '') : ''
+  if (phase === 'read') return run.rules.length > 0 ? run.rules.length + ' · ' + run.rules[run.rules.length - 1] : ''
   if (phase === 'backup') return run.backup
   if (phase === 'write' && run.files.size > 0) {
     return [...run.files.values()].filter((state) => state === 'done').length + ' of ' + run.files.size

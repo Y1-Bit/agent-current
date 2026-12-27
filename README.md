@@ -58,8 +58,11 @@ the end says which is which.
 
 ## Where the practices come from
 
-Mainly from published articles and official documentation, listed with their dates in
-[practices.md](skills/setup/references/practices.md). A practice from hands-on experience is welcome
+From recent articles and official documentation, listed with their dates in
+[practices.md](skills/setup/references/practices.md). Recent means the last month if possible, usually
+the last three; six months is the ceiling. A practice whose source gets older is given a fresh one or
+leaves the set, and a test fails until that is done. Official documentation counts by the day it was last
+checked. A practice from hands-on experience is welcome
 too, and is labelled as experience there. So far there are none.
 
 ## Outside tools
@@ -87,6 +90,7 @@ or later in the terminal, the desktop app or VS Code. Elsewhere Claude names the
 ```bash
 bash tests/scripts.sh     # backup, restore, the check of the result
 bash tests/on-stop.sh     # the Stop hook
+bash tests/sources.sh     # no source is past six months
 claude plugin test        # the panel
 claude plugin validate .
 ```

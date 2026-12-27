@@ -1,6 +1,6 @@
 {
   "name": "agent-current",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Keeps a project's Claude workflow configuration current with the best practices from published articles.",
   "author": { "name": "Y1-Bit" },
   "repository": "https://github.com/Y1-Bit/agent-current",

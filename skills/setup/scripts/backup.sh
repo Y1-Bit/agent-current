@@ -35,9 +35,19 @@ for path in "$@"; do
     if [ -L "$path" ]; then echo "copied  $path (a link to $(readlink "$path"))"; else echo "copied  $path"; fi
   else
     printf '%s\n' "$path" >>"$dir/new-files.txt"
+    folder=$(dirname "$path")
+    while [ "$folder" != . ] && [ ! -e "$folder" ]; do
+      printf '%s\n' "$folder" >>"$dir/folders.tmp"
+      folder=$(dirname "$folder")
+    done
     echo "new     $path"
   fi
 done
+
+# In reverse order a folder comes after the ones inside it.
+touch "$dir/folders.tmp"
+sort -ru "$dir/folders.tmp" >"$dir/new-folders.txt"
+rm "$dir/folders.tmp"
 
 cat >"$dir/restore.sh" <<'RESTORE'
 #!/usr/bin/env bash
@@ -60,6 +70,11 @@ while IFS= read -r path; do
   echo "removed   $path"
 done <"$here/new-files.txt"
 
+# Folders that the setup made. One with other files in it stays.
+while IFS= read -r folder; do
+  rmdir "$folder" 2>/dev/null || true
+done <"$here/new-folders.txt"
+
 (cd "$here/files" && find . ! -type d) | while IFS= read -r path; do
   path=${path#./}
   set_aside "$path"
@@ -69,5 +84,6 @@ done <"$here/new-files.txt"
 done
 RESTORE
 
+echo "Project: $PWD"
 echo "Backup: $dir"
 echo "To undo everything: bash $dir/restore.sh"

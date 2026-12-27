@@ -12,7 +12,8 @@ Write the files in the language of the project's existing instructions, or in En
 
 Tell the person which step you are on in one short line at the start of each: reading, backup,
 writing each file, checking. A panel draws the same steps where the plugin can draw; these lines are
-what everybody else sees.
+what everybody else sees. Read the rules with the Read tool, and create and change files with Write and
+Edit, one file at a time, so that the person can follow the panel.
 
 ## 1. Look
 
@@ -37,6 +38,9 @@ Change nothing yet. Work from the root of the repository. Find:
 | `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/Default.md` | `templates/pull-request.md` | one format for every description |
 | `.claude/skills/verify/SKILL.md` | `templates/verify.md` | how to show that a change works |
 
+Read `references/merging.md` and the templates of the files above now: you need them to say what would
+change. Compare each existing file with its template by the rules in `merging.md`.
+
 Extras, only if the person ticks them (`references/extras.md`):
 
 | Extra | Offer when |
@@ -48,9 +52,23 @@ Extras, only if the person ticks them (`references/extras.md`):
 
 ## 2. Ask once
 
-Show the list of files: new, existing, and in one line what changes in each. Under it, one short line
-for each missing tool: its name, what it catches here, the install command. Then ask with
-AskUserQuestion, both questions in one call:
+**Nothing to change** (an earlier run left its blocks and every file already follows its template):
+do not ask, back up or write. Say that the project is up to date, name in one line each the extras and
+tools it does not have, and stop.
+
+Otherwise show the list of files: new, existing, and in one line what changes in each. Under it, one
+short line for each missing tool: its name, what it catches here, the install command. Like this:
+
+> **Files**
+> - `AGENTS.md`: new, with the project's commands and our rules
+> - `CLAUDE.md`: exists; your 4 rules stay, one line is added at the top
+>
+> **Missing tools**
+> - ESLint catches unused variables and wrong calls: `npm install --save-dev eslint`
+
+Send this list as a message of its own, before the question. A list only inside the question or only in
+the report does not count: the person decides by it. Then ask with AskUserQuestion, both questions in
+one call:
 
 1. **Add** (recommended if files exist): the project's own rules stay, ours are added beside them.
    **Overwrite**: the listed files are replaced; settings files are still merged. **Cancel**.
@@ -73,9 +91,8 @@ list, back it up first with another run.
 
 ## 4. Write
 
-Read `references/merging.md`, then each template just before you write its file. Fill every
-`{{…}}` from what you found in the project. Leave out a line you have nothing true to say in, and
-never invent a rule, a command or a risk. Two cases:
+Fill every `{{…}}` from what you found in the project. Leave out a line you have nothing true to say
+in, and never invent a rule, a command or a risk. Two cases:
 
 - **Nothing to run yet**: leave out the verify skill and the `## Commands` section, and say in the
   report to run this again once there is something.

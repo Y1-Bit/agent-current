@@ -4,6 +4,21 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.3.0
+
+Sources are now at most six months old, and a test checks it.
+
+- Replaced: the plan of long work in a file. It is now a spec, written with the person before the work
+  and built from in a fresh session
+  ([source](https://code.claude.com/docs/en/best-practices)).
+- Replaced: an HTML file for complex features. It is now an interactive page, published as an artifact, or
+  an HTML file where artifacts are not available ([source](https://code.claude.com/docs/en/artifacts)).
+- Fresh sources for: text from outside as data; showing that a change works; checks before a build; the
+  pull request format. Removed four sources from before the ceiling.
+- Fixed after the first live trial: the panel follows files and rules whichever tool reads or writes
+  them; the list of files and missing tools comes before the question; a second run with nothing to change
+  does not ask; restoring removes the folders that the setup made.
+
 ## 0.2.0
 
 - Added: check the code with the linter, the type checker and the tests before a build, and recommend a

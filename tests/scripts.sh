@@ -17,18 +17,22 @@ printf 'my rules\n' >AGENTS.md
 ln -s AGENTS.md CLAUDE.md
 mkdir -p "docs/a b"
 printf 'spaces\n' >"docs/a b/c.md"
-passes "backs up files, a link and a path with spaces" backup AGENTS.md CLAUDE.md "docs/a b/c.md" REVIEW.md .github/x.md
+passes "backs up files, a link and a path with spaces" backup AGENTS.md CLAUDE.md "docs/a b/c.md" REVIEW.md .github/x.md .claude/skills/verify/SKILL.md .claude/other/y.md
 grep -q '^new     REVIEW.md$' out || die "a missing file is noted as new"
 restore=$(sed -n 's/^To undo everything: bash //p' out)
 printf 'changed\n' >AGENTS.md
 rm CLAUDE.md && printf 'a file now\n' >CLAUDE.md
 printf 'x\n' >"docs/a b/c.md"
 printf 'ours\n' >REVIEW.md
+mkdir -p .github .claude/skills/verify .claude/other
+touch .github/x.md .claude/skills/verify/SKILL.md .claude/other/y.md .claude/other/theirs.md
 passes "restores" bash "$restore"
 [ "$(cat AGENTS.md)" = "my rules" ] || die "the text is back"
 [ "$(readlink CLAUDE.md)" = AGENTS.md ] || die "the link is back"
 [ "$(cat "docs/a b/c.md")" = spaces ] || die "the path with spaces is back"
 [ ! -e REVIEW.md ] || die "the new file is gone"
+[ ! -e .github ] && [ ! -e .claude/skills ] || die "empty folders are gone"
+[ -e .claude/other/theirs.md ] || die "a folder with other files stays"
 [ "$(cat .agent-current/backup/*/replaced-*/REVIEW.md)" = ours ] || die "what was replaced is kept"
 passes "a second backup gets its own folder" backup AGENTS.md
 [ "$(find .agent-current/backup -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 2 ] || die "two backups"

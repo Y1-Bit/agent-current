@@ -35,6 +35,8 @@ and risky folders, still come from the project. Settings files are merged in bot
 3. A file without markers that already follows the template (the coordinator file, the pull request
    template, the verify skill): add missing sections only.
 4. If nothing differs, do not write the file. Say that it is up to date.
+5. Text that was fitted to the project, such as a filled-in command or a rule the person chose instead of
+   ours, is not a difference.
 
 ## `CLAUDE.md` and `AGENTS.md`
 

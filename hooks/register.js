@@ -1,42 +1,78 @@
 // Draws the progress of the setup skill above the prompt. Every step comes from something that really
-// happened: the skill was loaded, a template was read, backup.sh or check-result.sh answered, a file
-// was written. It changes no tool call and no result.
+// happened: the skill was loaded, a rule was read, backup.sh or check-result.sh answered, a file on the
+// disk changed. Several files can change in one command, so the panel shows what happened one by one,
+// a moment later. It changes no tool call and no result.
 import { drawPanel } from './panel.js'
 
 const PLUGIN = 'agent-current'
 const FRAME_MS = 80
+const STEP_FRAMES = 4 // how long each rule and each file is on show
+const LOOK_EVERY_FRAMES = 6 // how often the files on the disk are compared
 const STAY_AFTER_DONE_MS = 8000
 
-const RULES_FILE = /\/skills\/setup\/(?:references|templates)\/([^/]+)$/
+const RULES = {
+  references: ['merging.md', 'extras.md'],
+  templates: [
+    'agents.md',
+    'claude.md',
+    'review.md',
+    'coordinator.md',
+    'pull-request.md',
+    'verify.md',
+    'check.sh',
+    'on-stop.sh',
+    'claude-review.yml',
+  ],
+}
+const USUAL_RULES = 8 // what a run without extras reads
 const BACKUP = /setup\/scripts\/backup\.sh/
 const CHECK = /setup\/scripts\/check-result\.sh/
 
 const fresh = () => ({
+  // What is drawn
   phase: 'read', // read, backup, write, check, done
-  rules: [], // names of the rule files read so far
+  rules: [], // names of the rules shown so far
   files: new Map(), // path in the project -> waiting, writing, done
   backup: '', // folder with the copies
-  note: '', // what went wrong, in one line
+  note: '', // what is wrong or awaited, in one line
   frame: 0,
-  shown: 0, // the part of the bar that is drawn; it runs after progress()
+  bar: 0, // the part of the bar that is drawn; it runs after progress()
+  // What is known, ahead of what is drawn
+  queue: [],
+  current: null,
+  known: new Set(), // rules and files already put in the queue
+  root: '', // the project's folder
+  before: new Map(), // path -> its text at the backup, null if there was no file
+  isLooking: false,
+  isOver: false,
 })
 
 /** How far the setup is, 0 to 1. */
 export function progress(run) {
   if (run.phase === 'done') return 1
-  if (run.phase === 'check') return 0.92
-  if (run.phase === 'backup') return 0.25
-  if (run.phase === 'read') return Math.min(0.2, run.rules.length * 0.05)
+  if (run.phase === 'check') return 0.95
+  if (run.phase === 'backup') return 0.35
+  if (run.phase === 'read') return 0.3 * Math.min(1, run.rules.length / USUAL_RULES)
   const states = [...run.files.values()]
   const done = states.filter((state) => state === 'done').length
-  return 0.3 + 0.6 * (states.length > 0 ? done / states.length : 0)
+  return 0.4 + 0.5 * (states.length > 0 ? done / states.length : 0)
 }
 
-/** Reads backup.sh's lines: "copied  path", "new     path" and "Backup: folder". */
+/** Reads backup.sh's lines: "copied  path", "new     path", "Project: folder" and "Backup: folder". */
 export function readBackup(text) {
   const files = [...text.matchAll(/^(?:copied|new)\s+(.+?)(?: \(a link to .*\))?$/gm)].map((match) => match[1])
-  const folder = /^Backup: (.+)$/m.exec(text)
-  return { files, folder: folder ? folder[1] : '' }
+  const value = (name) => new RegExp('^' + name + ': (.+)$', 'm').exec(text)?.[1] ?? ''
+  return { files, folder: value('Backup'), root: value('Project') }
+}
+
+/** The rules that a Read path or a shell command opens. */
+export function rulesIn(text) {
+  const path = text.replaceAll('\\', '/')
+  if (!/skills\/setup\b/.test(path)) return []
+  return Object.entries(RULES).flatMap(([folder, names]) => {
+    if (path.includes(folder + '/*')) return names
+    return names.filter((name) => new RegExp('(^|[^\\w-])' + name.replace('.', '\\.') + '(?![\\w-])').test(path))
+  })
 }
 
 const textOf = (result) => {
@@ -51,6 +87,81 @@ let run = null
 let isVisible = false
 let timer = null
 let hideTimer = null
+
+function add(frames, start, end = () => {}) {
+  run.queue.push({ frames, start, end })
+}
+
+function addPhase(phase, note = '') {
+  add(phase === 'check' ? STEP_FRAMES : 1, () => {
+    run.phase = phase
+    run.note = note
+  })
+}
+
+function addRules(names) {
+  for (const name of names) {
+    if (run.known.has('rule ' + name)) continue
+    run.known.add('rule ' + name)
+    add(STEP_FRAMES, () => run.rules.push(name.replace(/\.\w+$/, '')))
+  }
+}
+
+function addFile(path) {
+  if (run.known.has(path)) return
+  run.known.add(path)
+  add(
+    STEP_FRAMES,
+    () => run.files.set(path, 'writing'),
+    () => run.files.set(path, 'done'),
+  )
+}
+
+/** One frame: ends the step on show when its time is up and starts the next. */
+function advance() {
+  run.frame += 1
+  if (run.current && --run.current.frames <= 0) {
+    run.current.end()
+    run.current = null
+  }
+  if (!run.current && run.queue.length > 0) {
+    run.current = run.queue.shift()
+    run.current.start()
+  }
+  run.bar += (progress(run) - run.bar) * 0.2
+}
+
+/** Shows everything that waits, at once. */
+function catchUp() {
+  if (run.current) run.current.end()
+  run.current = null
+  for (const step of run.queue.splice(0)) {
+    step.start()
+    step.end()
+  }
+}
+
+async function textOnDisk($, path) {
+  try {
+    return await $.fs.read(run.root + '/' + path)
+  } catch {
+    return null
+  }
+}
+
+/** Finds the files that changed since the backup, whichever tool wrote them. */
+async function lookAtFiles($) {
+  if (run.isLooking) return
+  run.isLooking = true
+  const looked = run
+  for (const [path, before] of looked.before) {
+    if (looked.known.has(path)) continue
+    const now = await textOnDisk($, path)
+    if (run !== looked) return
+    if (now !== null && now !== before) addFile(path)
+  }
+  looked.isLooking = false
+}
 
 function redraw($) {
   $.ui.invalidate('ui.render')
@@ -72,20 +183,51 @@ function hide($) {
 function show($) {
   isVisible = true
   if (!timer) {
-    timer = $.clock.every(FRAME_MS, () => {
-      run.frame += 1
-      run.shown += (progress(run) - run.shown) * 0.2
+    timer = $.clock.every(FRAME_MS, async () => {
+      advance()
+      if (run.phase === 'done' && !hideTimer) hideTimer = $.clock.after(STAY_AFTER_DONE_MS, () => hide($))
       redraw($)
+      if (run.before.size > 0 && !run.isOver && run.frame % LOOK_EVERY_FRAMES === 0) await lookAtFiles($)
     })
   }
   redraw($)
 }
 
-function finish($) {
-  run.phase = 'done'
-  run.note = ''
+async function backUp($, e, next) {
+  addPhase('backup')
   show($)
-  hideTimer = $.clock.after(STAY_AFTER_DONE_MS, () => hide($))
+  const result = await next(e)
+  const { files, folder, root } = readBackup(textOf(result))
+  if (failed(result) || !folder) {
+    addPhase(run.before.size > 0 ? 'write' : 'backup', 'The backup failed, so nothing is written')
+    return result
+  }
+  run.root = root
+  for (const path of files) if (!run.before.has(path)) run.before.set(path, await textOnDisk($, path))
+  addPhase('write')
+  add(1, () => {
+    run.backup = run.backup || folder
+    for (const path of files) if (!run.files.has(path)) run.files.set(path, 'waiting')
+  })
+  return result
+}
+
+async function check($, e, next) {
+  await lookAtFiles($)
+  addPhase('check')
+  show($)
+  const result = await next(e)
+  if (failed(result) || !textOf(result).includes('All files are fine')) {
+    addPhase('write', 'The check found something to fix')
+    return result
+  }
+  run.isOver = true
+  add(1, () => {
+    // A file that needed no change was never seen changing.
+    for (const path of run.files.keys()) run.files.set(path, 'done')
+  })
+  addPhase('done')
+  return result
 }
 
 export function register(on) {
@@ -98,75 +240,49 @@ export function register(on) {
     return next(e)
   })
 
-  on('tool.call', { tool: 'Read' }, async ($, e, next) => {
+  on('tool.call', { tool: ['Read', 'Bash'] }, async ($, e, next) => {
+    if (!run || run.isOver) return next(e)
+    const text = String(e.tool === 'Read' ? e.file_path : e.command)
+    if (BACKUP.test(text)) return backUp($, e, next)
+    if (CHECK.test(text)) return check($, e, next)
     const result = await next(e)
-    const rule = RULES_FILE.exec(String(e.file_path).replaceAll('\\', '/'))
-    if (run && run.phase !== 'done' && rule && !failed(result)) {
-      if (!run.rules.includes(rule[1])) run.rules.push(rule[1])
+    const rules = rulesIn(text)
+    if (rules.length > 0 && !failed(result)) {
+      addRules(rules)
+      show($)
+    }
+    if (run.before.size > 0) {
+      await lookAtFiles($)
       show($)
     }
     return result
   })
 
-  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
-    if (!run) return next(e)
-    if (BACKUP.test(e.command)) {
-      // A late file may need a second backup while files are being written.
-      if (run.phase === 'read') run.phase = 'backup'
+  on('tool.call', { tool: ['Write', 'Edit'] }, async ($, e, next) => {
+    const result = await next(e)
+    if (run && !run.isOver && run.before.size > 0) {
+      await lookAtFiles($)
       show($)
-      const result = await next(e)
-      const { files, folder } = readBackup(textOf(result))
-      if (failed(result) || !folder) {
-        run.note = 'The backup failed, so nothing is written'
-      } else {
-        run.note = ''
-        run.backup = run.backup || folder
-        for (const path of files) if (!run.files.has(path)) run.files.set(path, 'waiting')
-        run.phase = 'write'
-      }
-      redraw($)
-      return result
     }
-    if (CHECK.test(e.command)) {
-      run.phase = 'check'
-      show($)
-      const result = await next(e)
-      if (!failed(result) && textOf(result).includes('All files are fine')) {
-        // Files written by a shell command were not seen one by one.
-        for (const path of run.files.keys()) run.files.set(path, 'done')
-        finish($)
-      } else {
-        run.phase = 'write'
-        run.note = 'The check found something to fix'
-        redraw($)
-      }
-      return result
-    }
-    return next(e)
+    return result
   })
 
-  on('tool.call', { tool: ['Write', 'Edit'] }, async ($, e, next) => {
-    const written = String(e.file_path).replaceAll('\\', '/')
-    // The longest match wins: docs/AGENTS.md is not the AGENTS.md of the root.
-    const path =
-      run && run.phase === 'write'
-        ? [...run.files.keys()]
-            .filter((file) => written === file || written.endsWith('/' + file))
-            .sort((a, b) => b.length - a.length)[0]
-        : undefined
-    if (path === undefined) return next(e)
-    const before = run.files.get(path)
-    run.files.set(path, 'writing')
+  on('tool.call', { tool: 'AskUserQuestion' }, async ($, e, next) => {
+    if (!run || run.isOver) return next(e)
+    catchUp()
+    run.note = 'Waiting for your answer'
     show($)
     const result = await next(e)
-    run.files.set(path, failed(result) ? before : 'done')
-    redraw($)
+    run.note = ''
     return result
   })
 
   // A turn that ends halfway means a question to the person, or Cancel. The next step brings the panel back.
   on('turn.complete', async ($, e, next) => {
-    if (isVisible && !e.agentId && run.phase !== 'done') hide($)
+    if (isVisible && !e.agentId && !run.isOver) {
+      catchUp()
+      hide($)
+    }
     return next(e)
   })
 
