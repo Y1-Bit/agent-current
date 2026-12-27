@@ -22,10 +22,12 @@ Leave the section out if there is nothing.}}
   through yet, ask the person until you can write `docs/plans/<topic>.md`: what is wanted, what is out
   of scope, how to tell that it is done. Build from that file in a fresh session and tick off steps there.
   ([why](https://code.claude.com/docs/en/best-practices))
-- **Offer a page for complex work.** When a feature crosses several parts of the system or has a design
-  choice in it, offer the person an interactive page: a diagram, the key code with notes, the options side
-  by side, the pitfalls. Publish it as an artifact, or where that is not available write one self-contained
-  HTML file in `docs/explain/`. ([why](https://code.claude.com/docs/en/artifacts))
+- **Offer an explainer for complex work.** When a feature crosses several parts of the system or has a
+  design choice in it, offer the person an interactive page: a diagram, the key code with notes, the
+  options side by side, the pitfalls. Offer a short video instead where motion explains it better, such as
+  a walk through the running feature. Publish a page as an artifact, or where that is not available write
+  one self-contained HTML file in `docs/explain/`.
+  ([why](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/))
 - **Show that it works.** Passing tests are not enough: go through the change as a user would, with
   the `verify` skill, and keep the output or a screenshot for the pull request.
   ([why](https://claude.dev/blog/rethinking-claude-code-best-practices/))
@@ -45,7 +47,8 @@ Leave the section out if there is nothing.}}
    diff against `REVIEW.md`. ([how](https://code.claude.com/docs/en/code-review-local))
 2. Take the risk level from `REVIEW.md`, by the paths the change touches.
 3. Fill in every section of the pull request template: {{path of the template}}.
-4. If findings stay open after it is created, post them with `/code-review --comment <number>`.
+4. If findings stay open after it is created, post them with `/code-review --comment <number>`
+   {{on GitLab: `/code-review --comment !<number>`, which needs `glab`}}.
 
 ## Ask a person first
 

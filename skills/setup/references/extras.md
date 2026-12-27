@@ -1,7 +1,7 @@
 # Extras
 
 These are the parts that check or block something. Deny rules and the Stop hook do not work in the cloud
-threads of a Claude Project. The Action runs on GitHub.
+threads of a Claude Project. The review runs on GitHub or GitLab.
 
 ## Deny rules
 
@@ -99,15 +99,58 @@ Rules for the architecture and for one project's own mistakes are a separate job
 5. Prove it: make a check fail, run
    `echo '{"session_id":"try"}' | bash .claude/hooks/on-stop.sh`, see exit code 2, undo the change.
 
-**Limits to report.** The hook sends Claude back three times in a row, then lets it stop and says so.
+**Limits to report.** The hook sends Claude back three times in a row, then lets it stop and says so. On
+Windows it needs Git Bash as `bash` in the PATH.
 
-## Review of every pull request in GitHub Actions
+## Review of every pull or merge request
 
-Copy `templates/claude-review.yml` to `.github/workflows/claude-review.yml`. The person then:
+The line about `/code-review` in `AGENTS.md` is only read by Claude. This runs on the server for every
+request, whoever opened it. Say plainly that it does nothing until the person adds the secret.
+
+**GitHub.** Copy `templates/claude-review.yml` to `.github/workflows/claude-review.yml`. The person then:
 
 1. installs the [Claude GitHub App](https://github.com/apps/claude) on the repository;
 2. adds one secret: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, uses the subscription) or
    `ANTHROPIC_API_KEY` (paid by use; then change the line in the workflow).
 
-**Limits to report.** The review comments; it does not stop a merge. Pull requests from forks get no
-secret, so they are not reviewed. On GitLab this workflow does not run.
+On a Team or Enterprise plan, [Code Review](https://code.claude.com/docs/en/code-review) does the same
+without a workflow: name it and let the person choose one of the two.
+
+**GitLab.** Copy `templates/claude-review.gitlab.yml` to `.gitlab/claude-review.yml` and add it to
+`.gitlab-ci.yml`, next to includes that are already there:
+
+```yaml
+include:
+  - local: .gitlab/claude-review.yml
+```
+
+If the project lists its own `stages` without `test`, add `stage:` to the job. The person then adds two
+CI/CD variables, masked and not protected: `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`), and
+`GITLAB_TOKEN`, a project access token with the scope `api`. Tell them that this job follows the docs of
+Claude Code and GitLab but was not tried on a real merge request, so the first one is the test.
+
+**Limits to report.** The review comments; it does not stop a merge. Requests from forks get no secret,
+so they are not reviewed. Anybody who may push a branch can change the workflow and reach the secret, so
+this fits repositories where those people are trusted. Each review uses the subscription or the API key.
+
+## Principles
+
+They let an agent decide without asking: who the product is for and what it does not do
+(`docs/PRODUCT.md`), how it looks, behaves and is built (`docs/DESIGN.md`), what must never leak and who
+may do what (`docs/SECURITY.md`). Ask the person two or three questions a file and write down only the
+answers, under a page each. Never invent a principle; leave a file out if they have nothing for it. Name
+the files in `AGENTS.md` under "Good to know", with when to read each.
+
+## A speed target
+
+Ask for the action, the limit and how it is measured, such as "search answers in 200 ms, by
+`npm run bench`". Write that one line into `AGENTS.md` under "Good to know" and add the measurement as a
+step of the verify skill. Without a way to measure it, leave it out.
+
+## Connections
+
+Not installed here, only recommended in one line each, like a missing linter. Look for services in the
+code, the readme and the CI files: an issue tracker, error reports, logs. For each one that Claude cannot
+reach, name it, what it would give, and how to connect it: a connector in the person's Claude account if
+there is one, otherwise `claude mcp add` with the address from the service's own page. Prefer read-only
+access, and never write a token into a file.

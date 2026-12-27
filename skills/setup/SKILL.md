@@ -22,7 +22,8 @@ Change nothing yet. Work from the root of the repository. Find:
 - the languages, and the exact commands to install, start, test, lint and check types;
 - which checks are missing: a linter, a type checker (where the language has one), tests, and one
   command that runs them. Also tools the setup calls that are not installed here, such as `gh`,
-  `glab` or `jq`;
+  `glab` or `jq`, and services the project uses for tasks, errors or logs that Claude cannot reach
+  (`references/extras.md`, Connections);
 - the default branch, and whether the remote is GitHub or GitLab (none: use GitHub's paths);
 - every file from the table below that already exists, and also `.claude/rules/`, `CLAUDE.local.md`,
   `.claude/settings.json`, `.claude/skills/verify/` and pull request templates under other names;
@@ -34,7 +35,7 @@ Change nothing yet. Work from the root of the repository. Find:
 | `AGENTS.md` | `templates/agents.md` | how agents work here |
 | `CLAUDE.md` | `templates/claude.md` | brings `AGENTS.md` into Claude Code |
 | `REVIEW.md` | `templates/review.md` | risk levels and what a review looks for |
-| `docs/COORDINATOR.md` | `templates/coordinator.md` | text to paste into a Claude Project's instructions |
+| `docs/COORDINATOR.md` | `templates/coordinator.md` | text to paste into a Claude Project's instructions. Projects take code only from github.com: with a GitLab remote leave this file out and say why |
 | `.github/pull_request_template.md`, or `.gitlab/merge_request_templates/Default.md` | `templates/pull-request.md` | one format for every description |
 | `.claude/skills/verify/SKILL.md` | `templates/verify.md` | how to show that a change works |
 
@@ -45,10 +46,12 @@ Extras, only if the person ticks them (`references/extras.md`):
 
 | Extra | Offer when |
 | --- | --- |
+| **Review of every pull or merge request** by Claude, on GitHub or GitLab. Needs a secret from the person | the remote is GitHub or GitLab. First in the list and recommended |
 | Deny rules in `.claude/settings.json` | always |
 | Missing checks: install a linter, a type checker or a test runner | one of them is missing and there is code to check |
 | `scripts/check.sh` and a Stop hook that runs it | the project has tests, a linter or a type checker, or gets one now |
-| Review of every pull request in GitHub Actions | the remote is GitHub |
+| Principles: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md` | the project has users or several people, and none of these files |
+| A speed target | speed matters to its users and nothing measures it |
 
 ## 2. Ask once
 
@@ -65,15 +68,20 @@ short line for each missing tool: its name, what it catches here, the install co
 >
 > **Missing tools**
 > - ESLint catches unused variables and wrong calls: `npm install --save-dev eslint`
+> - Sentry is used here, but Claude cannot read it: `claude mcp add …`
 
 Send this list as a message of its own, before the question. A list only inside the question or only in
-the report does not count: the person decides by it. Then ask with AskUserQuestion, both questions in
-one call:
+the report does not count: the person decides by it. Then ask with AskUserQuestion, all questions
+in one call:
 
 1. **Add** (recommended if files exist): the project's own rules stay, ours are added beside them.
    **Overwrite**: the listed files are replaced; settings files are still merged. **Cancel**.
    In a project with none of these files, offer **Write** and **Cancel**.
-2. Which extras to include (several can be ticked). Leave out the ones that are already there.
+2. Which of the first four extras to include (several can be ticked), the review first and marked as
+   recommended. Say in its description that it needs a secret that only the person can add.
+3. Whether to write principles or a speed target, if either is worth offering.
+
+Leave out the extras that are already there, and a question with nothing left in it.
 
 On Cancel, stop without writing anything.
 
@@ -116,12 +124,16 @@ wrote down: the ones in `AGENTS.md`, the verify steps, `scripts/check.sh`.
 Short, in this order:
 
 - the files written, and what was kept from the project's own rules;
-- **Blocked for real**: deny rules, the Stop hook, the Action. Only what was installed, with the
+- **Blocked for real**: deny rules and the Stop hook. The review comments on every pull request
+  and does not block a merge. Only what was installed, with the
   limits from `references/extras.md`. If nothing was, say so;
 - **Only read by Claude**: everything in the Markdown files;
 - **Still missing**: each tool that was recommended and not installed, in one line with its command;
 - what the person does by hand: paste `docs/COORDINATOR.md` into the Claude Project's
-  instructions, add the Action's secret, protect the default branch;
+  instructions if it was written, add the secret for the review (without it no pull request is reviewed), protect the
+  default branch;
+- at most one recurring chore that fits this project, such as a weekly update of the docs or a look at
+  flaky tests, with the `/schedule` line that sets it up. Do not set it up yourself;
 - what you could not run or were not sure of;
 - how to undo it: the restore command that the backup printed.
 

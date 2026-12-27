@@ -1,0 +1,32 @@
+name: Propose a practice
+description: A newer practice, or a fresh source for one that is getting old
+labels: [practice]
+body:
+  - type: input
+    id: practice
+    attributes:
+      label: The practice, in one sentence
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the source
+      description: An article or official documentation. For your own experience, write "experience" and describe it below.
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date of the source
+      description: Published in the last month if possible, usually the last three. Older than six months is not accepted.
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What it changes in a project
+      description: Which file, and which practice it replaces, if any.
+    validations:
+      required: true

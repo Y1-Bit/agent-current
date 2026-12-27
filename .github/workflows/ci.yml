@@ -6,15 +6,39 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  scripts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The system's own bash: on macOS that is 3.2, the oldest one the scripts have to work with.
+      - run: bash --version | head -n 1
+      - run: bash tests/scripts.sh
+      - run: bash tests/on-stop.sh
+  plugin:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash tests/scripts.sh
-      - run: bash tests/on-stop.sh
-      - run: bash tests/sources.sh
       - run: npm install --global @anthropic-ai/claude-code
       - run: claude plugin validate .
       - run: claude plugin test
+  # The one check that branch rules ask for, so that they stay the same when the jobs above change.
+  check:
+    if: always()
+    needs: [scripts, plugin]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$SCRIPTS" = success && test "$PLUGIN" = success
+        env:
+          SCRIPTS: ${{ needs.scripts.result }}
+          PLUGIN: ${{ needs.plugin.result }}

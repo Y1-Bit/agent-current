@@ -4,6 +4,19 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.4.0
+
+Checked against [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/)
+of 2026-12-23, as retold there.
+
+- Added: automatic review of merge requests on GitLab. The review is now the first extra and the
+  recommended one.
+- Added: the scripts are tested on macOS and Windows too. With a GitLab remote the coordinator file is
+  left out, because Claude Projects take code only from github.com.
+- Added as options: principles in `docs/`, a speed target.
+- Added as one-line recommendations: services that Claude cannot reach, and one recurring chore.
+- Changed: for a complex feature, a short video is offered as well as an interactive page.
+
 ## 0.3.0
 
 Sources are now at most six months old, and a test checks it.

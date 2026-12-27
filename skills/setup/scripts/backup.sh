@@ -84,6 +84,7 @@ done <"$here/new-folders.txt"
 done
 RESTORE
 
-echo "Project: $PWD"
+# Git Bash on Windows prints /c/work, which only it understands; pwd -W gives C:/work.
+echo "Project: $(pwd -W 2>/dev/null || pwd)"
 echo "Backup: $dir"
 echo "To undo everything: bash $dir/restore.sh"

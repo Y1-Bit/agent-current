@@ -1,0 +1,23 @@
+name: Something went wrong
+description: The setup wrote something wrong, lost a rule, or did not run
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Remove anything private from the output before you paste it.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`claude --version`, the version of agent-current from `claude plugin list`, and your system"
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where the code is
+      options: [GitHub, GitLab, somewhere else, no remote]

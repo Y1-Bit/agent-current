@@ -5,6 +5,8 @@ scripts=$(cd "$(dirname "$0")/../skills/setup/scripts" && pwd)
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 cd "$dir"
+# On Windows, ln -s makes a copy unless it is told to make real links.
+export MSYS=winsymlinks:nativestrict
 
 die() { echo "FAILED $1"; exit 1; }
 passes() { local name=$1; shift; "$@" >out 2>&1 || { cat out; die "$name"; }; echo "OK     $name"; }

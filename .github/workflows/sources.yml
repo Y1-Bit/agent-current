@@ -1,0 +1,21 @@
+# Separate from ci: it starts to fail when time passes, which is no fault of an open pull request.
+name: sources
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  push:
+    branches: [main]
+    paths: [skills/setup/references/practices.md]
+  pull_request:
+    paths: [skills/setup/references/practices.md]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash tests/sources.sh

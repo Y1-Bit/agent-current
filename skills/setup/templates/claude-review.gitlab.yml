@@ -1,0 +1,28 @@
+# Claude reviews every merge request and leaves its findings in one note, by REVIEW.md of the default
+# branch. Needs two CI/CD variables, masked and not protected (a protected one is missing in most merge
+# request pipelines): CLAUDE_CODE_OAUTH_TOKEN, or ANTHROPIC_API_KEY instead of it, and GITLAB_TOKEN, a
+# project access token with the scope `api`, because the job's own token cannot write notes.
+claude-review:
+  image: node:24
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_PROJECT_ID == $CI_PROJECT_ID && $CI_MERGE_REQUEST_DRAFT != "true"'
+  variables:
+    GIT_DEPTH: '0'
+    GITLAB_HOST: $CI_SERVER_HOST
+    GLAB: glab_1.141.0_linux_amd64.tar.gz
+    GLAB_SHA256: 0147da1669cc0833533cc31d444294a9cac14577637eb181a327383c7a063893
+  interruptible: true
+  timeout: 30m
+  allow_failure: true
+  before_script:
+    - curl -fsSL -o /tmp/glab.tar.gz "https://gitlab.com/gitlab-org/cli/-/releases/v1.141.0/downloads/$GLAB"
+    - echo "$GLAB_SHA256  /tmp/glab.tar.gz" | sha256sum -c -
+    - tar -xzf /tmp/glab.tar.gz -C /usr/local bin/glab
+    - npm install --global @anthropic-ai/claude-code
+    - git fetch origin "+refs/heads/$CI_DEFAULT_BRANCH:refs/remotes/origin/$CI_DEFAULT_BRANCH"
+    - git remote set-head origin "$CI_DEFAULT_BRANCH"
+  script:
+    - >
+      claude -p "/code-review --comment $CI_MERGE_REQUEST_PROJECT_URL/-/merge_requests/$CI_MERGE_REQUEST_IID"
+      --allowedTools "Read" "Grep" "Glob" "Agent" "Bash(git diff *)" "Bash(git log *)" "Bash(git show *)"
+      "Bash(glab mr view *)" "Bash(glab mr diff *)" "Bash(glab mr note *)"
