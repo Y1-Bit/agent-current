@@ -4,7 +4,7 @@ Keeps a project's Claude workflow configuration current with the best practices:
 the review rules, the pull request format, the checks. The practices come from recent articles, and each
 one links to its source, so you can see why it is there and how fresh it is.
 
-It is one Claude Code command. It looks at the project, asks once, backs up what is there, writes the
+It is one Claude Code command. It looks at the project, asks where you work with Claude, backs up what is there, writes the
 files and says what each of them really does. Run it again later to bring the project up to date.
 
 ```
@@ -20,7 +20,9 @@ the [changelog](CHANGELOG.md).
 
 | Practice | How you get it |
 | --- | --- |
-| Claude reviews every pull or merge request | a job on GitHub or GitLab, if you tick it and add its secret |
+| Claude reviews every pull or merge request before it opens | `AGENTS.md`: `/code-review` on your own sign-in, no token |
+| The server reviews every request too, whoever opened it | a job on GitHub or GitLab, if you tick it and add a token |
+| A high-risk change gets a security review as well | `AGENTS.md`: `/security-review` |
 | The review knows what matters here: what is Important, at most five nits, where things broke before | `REVIEW.md` |
 | Every change has a risk level, set by the paths it touches | `REVIEW.md`, pull request template |
 | One description format: why, what changed, how it was checked, decisions, risk, how to revert | pull request template |
@@ -88,11 +90,34 @@ in that folder puts it back.
 | The setup, instruction files, review rules, `verify`, deny rules, Stop hook | yes | yes |
 | Description template | pull request | merge request |
 | `/code-review --comment` | comments on the lines | one note, through `glab` |
-| Automatic review | GitHub Action | CI job; **not tried on a real merge request yet** |
+| Review before each request, no token | yes | yes |
+| Review on the server, if you tick it | GitHub Action | CI job; **not tried on a real merge request yet** |
 | `docs/COORDINATOR.md` | yes | left out: Claude Projects take code only from github.com |
 
 The scripts are tested on Linux, macOS and Windows. On Windows they need Git Bash, which comes with
 [Git for Windows](https://gitforwindows.org).
+
+## On a computer or in the cloud
+
+The setup asks where Claude works on the project and offers what fits. The next run remembers the answer.
+
+| | On a computer | In the cloud |
+| --- | --- | --- |
+| Instructions, review rules, description template, `verify` | yes | yes |
+| Review before each request, on your own sign-in | yes | yes |
+| Deny rules, Stop hook | offered | not offered: threads of a Claude Project ignore them |
+| Review on the server | | offered; needs a token |
+| `docs/COORDINATOR.md` | | written, if the code is on github.com |
+
+"Both" gives you all of it.
+
+### Do I need a token?
+
+No. By default Claude reviews on your own sign-in. This is an
+instruction that Claude follows, so nothing stops a request that was opened without it. The review on the
+server covers those too. It needs a token that you create with `claude setup-token` and add yourself; the
+setup never asks for it. Without the token the job passes and says that nothing was reviewed. Requests from
+forks get no token from GitHub, so review those locally.
 
 ## Outside tools
 

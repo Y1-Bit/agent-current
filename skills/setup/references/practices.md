@@ -20,7 +20,8 @@ Read this only when the person asks why, or when you update the templates.
 | --- | --- | --- | --- |
 | Short instructions: only what the code does not show, under 200 lines | `AGENTS.md`, `CLAUDE.md` | [Claude Code memory](https://code.claude.com/docs/en/memory) | checked 2026-12-27 |
 | `/code-review` before a pull request, findings with `--comment` | `AGENTS.md` | [Local review](https://code.claude.com/docs/en/code-review-local) | checked 2026-12-27 |
-| Every pull or merge request is reviewed automatically | review on GitHub or GitLab | [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/), retold from his posts of 2026-12-23 | 2026-12-24 |
+| A security review of a high-risk change | `AGENTS.md` | [Commands](https://code.claude.com/docs/en/commands), `/security-review` | checked 2026-12-27 |
+| Every pull or merge request is reviewed automatically | `AGENTS.md`; review on the server | [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/), retold from his posts of 2026-12-23 | 2026-12-24 |
 | What counts as Important, at most five nits, where things broke before | `REVIEW.md` | [Customize reviews](https://code.claude.com/docs/en/code-review-customize) | checked 2026-12-27 |
 | Risk level by the paths a change touches | `REVIEW.md`, pull request template | [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/) | 2026-12-16 |
 | More people approve a high-risk change: money, user data, access | `REVIEW.md` | [Our PRs doubled every 45 days](https://claude.dev/blog/our-prs-doubled-every-45-days/) | 2026-12-08 |
@@ -41,6 +42,6 @@ Read this only when the person asks why, or when you update the templates.
 Left out of that list of 12 on purpose, as personal habits and not files of a project: cloud sessions, auto
 mode, describing the goal, and asking for something too hard.
 
-Our own choices, without a source: three risk levels with one line of reason (no article was found for a
+Our own choices, without a source: the review is local by default and on the server only if ticked, three risk levels with one line of reason (no article was found for a
 numeric score), three threads at a time in a Claude Project, and recommending a missing tool in one line
 with a yes before the install.

@@ -1,7 +1,8 @@
 # Claude reviews every merge request and leaves its findings in one note, by REVIEW.md of the default
 # branch. Needs two CI/CD variables, masked and not protected (a protected one is missing in most merge
 # request pipelines): CLAUDE_CODE_OAUTH_TOKEN, or ANTHROPIC_API_KEY instead of it, and GITLAB_TOKEN, a
-# project access token with the scope `api`, because the job's own token cannot write notes.
+# project access token with the scope `api`, because the job's own token cannot write notes. Without them
+# the job passes and reviews nothing.
 claude-review:
   image: node:24
   rules:
@@ -15,6 +16,11 @@ claude-review:
   timeout: 30m
   allow_failure: true
   before_script:
+    - |
+      if [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ] || [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo "Not reviewed. Add GITLAB_TOKEN and CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY to the CI/CD variables to turn this review on."
+        exit 0
+      fi
     - curl -fsSL -o /tmp/glab.tar.gz "https://gitlab.com/gitlab-org/cli/-/releases/v1.141.0/downloads/$GLAB"
     - echo "$GLAB_SHA256  /tmp/glab.tar.gz" | sha256sum -c -
     - tar -xzf /tmp/glab.tar.gz -C /usr/local bin/glab

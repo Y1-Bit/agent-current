@@ -9,8 +9,12 @@ or removed, with the source.
 Checked against [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/)
 of 2026-12-23, as retold there.
 
-- Added: automatic review of merge requests on GitLab. The review is now the first extra and the
-  recommended one.
+- Added: a review job for merge requests on GitLab.
+- Changed: the review is local by default, with no token, on GitHub and GitLab. The job on the server is an
+  option that states its cost; without a token it passes and says so.
+- Added: the setup asks whether Claude works on a computer, in the cloud or both, offers what fits, and
+  remembers the answer for the next run.
+- Added: `/security-review` for a high-risk change ([source](https://code.claude.com/docs/en/commands)).
 - Added: the scripts are tested on macOS and Windows too. With a GitLab remote the coordinator file is
   left out, because Claude Projects take code only from github.com.
 - Added as options: principles in `docs/`, a speed target.

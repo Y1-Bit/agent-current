@@ -16,6 +16,7 @@
 Leave the section out if there is nothing.}}
 
 <!-- agent-current:begin rules -->
+<!-- agent-current:works {{local, cloud or both}} -->
 ## How we work
 
 - **Write big work down before building it.** If a task will not fit in one session, or is not thought
@@ -45,7 +46,8 @@ Leave the section out if there is nothing.}}
 
 1. Run `/code-review` on the change and fix everything Important. Without that command, review the
    diff against `REVIEW.md`. ([how](https://code.claude.com/docs/en/code-review-local))
-2. Take the risk level from `REVIEW.md`, by the paths the change touches.
+2. Take the risk level from `REVIEW.md`, by the paths the change touches. For High, also run
+   `/security-review`. ([what it does](https://code.claude.com/docs/en/commands))
 3. Fill in every section of the pull request template: {{path of the template}}.
 4. If findings stay open after it is created, post them with `/code-review --comment <number>`
    {{on GitLab: `/code-review --comment !<number>`, which needs `glab`}}.

@@ -1,7 +1,8 @@
 # Extras
 
-These are the parts that check or block something. Deny rules and the Stop hook do not work in the cloud
-threads of a Claude Project. The review runs on GitHub or GitLab.
+These are the parts that check or block something. Deny rules and the Stop hook work on a computer. Cloud
+threads of a Claude Project ignore them
+([why](https://code.claude.com/docs/en/claude-projects)), so do not offer them for work in the cloud only.
 
 ## Deny rules
 
@@ -102,16 +103,23 @@ Rules for the architecture and for one project's own mistakes are a separate job
 **Limits to report.** The hook sends Claude back three times in a row, then lets it stop and says so. On
 Windows it needs Git Bash as `bash` in the PATH.
 
-## Review of every pull or merge request
+## Review on the server too
 
-The line about `/code-review` in `AGENTS.md` is only read by Claude. This runs on the server for every
-request, whoever opened it. Say plainly that it does nothing until the person adds the secret.
+By default the review is local, on GitHub and GitLab alike: `AGENTS.md` has Claude run `/code-review`
+before each request, on the person's own sign-in, with no token. That is an instruction, not a block. This
+extra adds a job on the server that reviews every request, whoever opened it. It fits a team, or people who
+open requests without Claude.
+
+Say plainly that the job does nothing until the person adds a token. Until then it passes and says why.
+Never ask for the token in the chat, and never read or store it.
 
 **GitHub.** Copy `templates/claude-review.yml` to `.github/workflows/claude-review.yml`. The person then:
 
 1. installs the [Claude GitHub App](https://github.com/apps/claude) on the repository;
-2. adds one secret: `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`, uses the subscription) or
-   `ANTHROPIC_API_KEY` (paid by use; then change the line in the workflow).
+2. runs `claude setup-token` in their own terminal: it prints a token for one year that uses their
+   subscription;
+3. runs `gh secret set CLAUDE_CODE_OAUTH_TOKEN` and pastes the token when it asks. With API billing the
+   secret is `ANTHROPIC_API_KEY` instead.
 
 On a Team or Enterprise plan, [Code Review](https://code.claude.com/docs/en/code-review) does the same
 without a workflow: name it and let the person choose one of the two.
@@ -125,13 +133,15 @@ include:
 ```
 
 If the project lists its own `stages` without `test`, add `stage:` to the job. The person then adds two
-CI/CD variables, masked and not protected: `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`), and
-`GITLAB_TOKEN`, a project access token with the scope `api`. Tell them that this job follows the docs of
-Claude Code and GitLab but was not tried on a real merge request, so the first one is the test.
+variables on the site, under Settings, CI/CD, Variables, both masked and not protected:
+`CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) or `ANTHROPIC_API_KEY`, and `GITLAB_TOKEN`, a project
+access token with the scope `api`. Tell them that this job follows the docs of Claude Code and GitLab but
+was not tried on a real merge request, so the first one is the test.
 
 **Limits to report.** The review comments; it does not stop a merge. Requests from forks get no secret,
-so they are not reviewed. Anybody who may push a branch can change the workflow and reach the secret, so
-this fits repositories where those people are trusted. Each review uses the subscription or the API key.
+so they are not reviewed: review them locally with `/code-review <number>`. Anybody who may push a branch
+can change the job and reach the token, so this fits repositories where those people are trusted. Each
+review counts toward the subscription's limits or the API bill.
 
 ## Principles
 
