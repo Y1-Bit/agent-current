@@ -12,9 +12,9 @@ A short choice by the person, then backup, writing and a report. Talk to them in
 Write the files in the language of the project's existing instructions, or in English if there are none.
 
 Tell the person which step you are on in one short line at the start of each: reading, backup,
-writing each file, checking. A panel draws the same steps where the plugin can draw; these lines are
-what everybody else sees. Read the rules with the Read tool, and create and change files with Write and
-Edit, one file in each call and not all in one script, so that the person can follow the panel.
+writing each file, checking. Some versions of the plugin also draw these steps in a panel; these lines
+are what everybody else sees. Read the rules with the Read tool, and create and change files with Write and
+Edit, one file in each call and not all in one script, so that the person can follow.
 
 Typed after the command: "$ARGUMENTS". `local` or `cloud` answers where Claude works on this project, so
 do not ask that. If it is empty, use the saved answer or ask (step 2). If it is anything else, say that it
@@ -144,8 +144,8 @@ Write the answer about where Claude works into `AGENTS.md`, in the line `agent-c
 bash "${CLAUDE_SKILL_DIR}/scripts/check-result.sh" AGENTS.md CLAUDE.md REVIEW.md …
 ```
 
-Fix what it reports and run it again until it passes. The panel then says that the project is set up, so
-nothing may be left to do but the report.
+Fix what it reports and run it again until it passes. If there is a panel, it now says that the project
+is set up, so nothing may be left to do but the report.
 
 ## 6. Report
 

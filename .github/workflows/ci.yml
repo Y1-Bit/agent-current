@@ -44,6 +44,7 @@ jobs:
           persist-credentials: false
       - run: npm install --global @anthropic-ai/claude-code
       - run: claude plugin validate .
+      - run: claude plugin validate ./skills --profile directory --strict
       - run: claude plugin test
   # The one check that branch rules ask for, so that they stay the same when the jobs above change.
   check:

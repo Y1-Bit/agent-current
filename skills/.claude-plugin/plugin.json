@@ -1,0 +1,16 @@
+{
+  "name": "agent-current",
+  "displayName": "Agent Current",
+  "version": "0.5.2",
+  "description": "Sets up a project for Claude Code: writes AGENTS.md, CLAUDE.md, REVIEW.md, a pull request template and a verify skill from current practices with dated sources, after a backup.",
+  "author": { "name": "Y1-Bit", "url": "https://github.com/Y1-Bit" },
+  "homepage": "https://github.com/Y1-Bit/agent-current",
+  "repository": "https://github.com/Y1-Bit/agent-current",
+  "license": "MIT",
+  "keywords": ["agents-md", "claude-md", "code-review", "best-practices", "project-setup"],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/Y1-Bit/agent-current/blob/main/skills/README.md",
+  "supportUrl": "https://github.com/Y1-Bit/agent-current/issues",
+  "privacyPolicyUrl": "https://github.com/Y1-Bit/agent-current/blob/main/skills/README.md#privacy",
+  "skills": "."
+}

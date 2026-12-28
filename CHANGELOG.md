@@ -4,6 +4,12 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.5.2
+
+- Added: `skills/` is also a plugin of its own, without the panel, for Anthropic's plugin directory. It is the
+  same skill, not a copy. The directory takes hooks only from verified organizations
+  ([source](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory)).
+
 ## 0.5.1
 
 - Fixed: on GitHub the review on the server stopped after its first comment on a pull request. It is now told
