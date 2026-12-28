@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       # The system's own bash: on macOS that is 3.2, the oldest one the scripts have to work with.
       - run: bash --version | head -n 1
-      # A limit for the step, not the job: a step that hangs fails, a job that hangs only counts as cancelled.
+      # A limit for the step, not the job: a step that hangs fails, a job that hangs is cancelled.
       - run: bash tests/scripts.sh
         timeout-minutes: 5
       - run: bash tests/on-stop.sh
@@ -51,10 +51,11 @@ jobs:
     needs: [scripts, macos, plugin]
     runs-on: ubuntu-latest
     steps:
-      # A failed macOS test is red. A macOS job that never got a machine is a warning.
+      # A failed macOS test is red. A macOS job that never got a machine is a warning: its result here is
+      # "abandoned", although the page of the run calls it cancelled. Cancelled by a person stays red.
       - run: |
-          if [ "$MACOS" = cancelled ]; then
-            echo "::warning title=Not tested on macOS::GitHub had no free macOS machine, or the job was cancelled. Run it again before a release."
+          if [ "$MACOS" = abandoned ]; then
+            echo "::warning title=Not tested on macOS::GitHub had no free macOS machine. Run it again before a release."
           else
             test "$MACOS" = success
           fi
