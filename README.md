@@ -76,7 +76,7 @@ It then stays on that version. To follow the latest again, do the same without `
 
 ### Without the panel
 
-Only the skill: `npx skills add Y1-Bit/agent-current`.
+Only the skill: `npx skills add Y1-Bit/agent-current --skill setup`.
 
 ## Your own rules
 

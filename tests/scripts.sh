@@ -78,3 +78,8 @@ skill="$scripts/../SKILL.md"
 grep -qx 'argument-hint: "\[local | cloud\]"' "$skill" || die "the hint of the command"
 grep -qF '"$ARGUMENTS"' "$skill" || die "the word after the command reaches the skill"
 echo "OK     the command takes local or cloud"
+
+# This repository uses its own setup
+cmp -s "$scripts/../templates/claude-review.yml" "$scripts/../../../.github/workflows/claude-review.yml" || die "our review job is the template"
+(cd "$scripts/../../.." && bash "$scripts/check-result.sh" AGENTS.md CLAUDE.md REVIEW.md docs/COORDINATOR.md .claude/skills/verify/SKILL.md .github/pull_request_template.md >"$dir/out") || { cat out; die "our own files pass the check"; }
+echo "OK     our own files are the ones the setup writes"
