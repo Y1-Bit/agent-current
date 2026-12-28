@@ -83,3 +83,14 @@ echo "OK     the command takes local or cloud"
 cmp -s "$scripts/../templates/claude-review.yml" "$scripts/../../../.github/workflows/claude-review.yml" || die "our review job is the template"
 (cd "$scripts/../../.." && bash "$scripts/check-result.sh" AGENTS.md CLAUDE.md REVIEW.md docs/COORDINATOR.md .claude/skills/verify/SKILL.md .github/pull_request_template.md >"$dir/out") || { cat out; die "our own files pass the check"; }
 echo "OK     our own files are the ones the setup writes"
+
+# skills/ is a plugin of its own, for Anthropic's directory
+root="$scripts/../../.."
+version() { sed -n 's/^ *"version": "\(.*\)",*$/\1/p' "$1/.claude-plugin/plugin.json"; }
+[ -n "$(version "$root")" ] && [ "$(version "$root")" = "$(version "$root/skills")" ] || die "both plugins have one version"
+cmp -s "$root/LICENSE" "$root/skills/LICENSE" || die "both plugins have one license"
+[ -z "$(find "$root/skills" -type l)" ] || die "no links in the directory's plugin"
+for part in hooks .mcp.json .lsp.json bin; do
+  [ ! -e "$root/skills/$part" ] || die "the directory's plugin has no $part"
+done
+echo "OK     the plugin for the directory matches this one"

@@ -7,7 +7,7 @@ A Claude Code plugin: one skill (`skills/setup/`) that writes a project's agent 
 
 - Test: `bash tests/scripts.sh && bash tests/on-stop.sh && bash tests/sources.sh`
 - Test the panel: `claude plugin test`
-- Validate: `claude plugin validate .`
+- Validate: `claude plugin validate . && claude plugin validate ./skills --profile directory --strict`
 
 ## Good to know
 
@@ -15,6 +15,8 @@ A Claude Code plugin: one skill (`skills/setup/`) that writes a project's agent 
 - A source older than six months is not allowed. Open a source before you cite it.
 - The scripts run in bash 3.2 and in Git Bash: no `declare -A`, `mapfile`, `readlink -f` or GNU-only flags.
 - `$` can be passed only to functions declared at the top of `hooks/register.js`; validation fails otherwise.
+- `skills/` is also the plugin for Anthropic's directory, which refuses hooks: nothing in it may need `hooks/`.
+  The directory follows `main`, so a merge there offers its users a new version.
 - The panel shows only what really happened. Do not add steps that are not tied to an event.
 - This repository uses its own setup, so two sets of the same files lie here. `AGENTS.md`, `REVIEW.md`,
   `docs/COORDINATOR.md`, `.claude/` and `.github/` are for work on this repository. `skills/setup/templates/`

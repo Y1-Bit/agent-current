@@ -28,6 +28,7 @@ bash tests/on-stop.sh     # the Stop hook
 bash tests/sources.sh     # no source is past six months
 claude plugin test        # the panel
 claude plugin validate .
+claude plugin validate ./skills --profile directory --strict    # the one for Anthropic's directory
 ```
 
 To try your copy in a project: `claude --plugin-dir /path/to/agent-current`, then `/agent-current:setup`.
@@ -40,8 +41,8 @@ maintainer merges it.
 
 ## Release, for the maintainer
 
-1. Raise `version` in `.claude-plugin/plugin.json`; without that nobody gets the update. A changed set of
-   practices raises the second number, a fix the third.
+1. Raise `version` in `.claude-plugin/plugin.json` and in `skills/.claude-plugin/plugin.json`; without that
+   nobody gets the update. A changed set of practices raises the second number, a fix the third.
 2. Put the same number into the README, and the changes into `CHANGELOG.md`.
 3. Open every source marked "checked" again and update its date.
 4. Tag the commit `v<version>` and make a GitHub Release from the tag.
