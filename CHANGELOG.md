@@ -4,23 +4,29 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
-## 0.4.0
+## 0.5.0
 
-Checked against [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/)
-of 2026-12-23, as retold there.
-
-- Added: a review job for merge requests on GitLab.
 - Changed: the review is local by default, with no token, on GitHub and GitLab. The job on the server is an
   option that states its cost; without a token it passes and says so.
 - Added: the setup asks whether Claude works on a computer, in the cloud or both, offers what fits, and
   remembers the answer for the next run. `/agent-current:setup local` and `cloud` answer it at once.
 - Added: `/security-review` for a high-risk change ([source](https://code.claude.com/docs/en/commands)).
+- Fixed: the list of files and missing tools is part of the question. Claude Code folds a message before a
+  question into a summary, so the list was not seen.
+- Fixed: the report warns that the pull request which adds the review on GitHub is not reviewed itself.
+- Fixed: the panel no longer takes reading the backup script, or running the project's own one, for the
+  backup, says "is set up" only at the very end, and does not tick steps that were not needed.
+
+## 0.4.0
+
+A trial, released together with 0.5.0. Checked against [Boris Cherny's 12 habits](https://news.sulat.com/2026/12/24/boris-cherny-claude-code-workflow/)
+of 2026-12-23, as retold there.
+
+- Added: a review job for merge requests on GitLab.
 - Added: the scripts are tested on macOS and Windows too. With a GitLab remote the coordinator file is
   left out, because Claude Projects take code only from github.com.
 - Added as options: principles in `docs/`, a speed target.
 - Added as one-line recommendations: services that Claude cannot reach, and one recurring chore.
-- Fixed: the question waits until the list of files and missing tools was shown; the panel no longer takes
-  reading the backup script for running it, and says "is set up" only at the very end.
 - Changed: for a complex feature, a short video is offered as well as an interactive page.
 
 ## 0.3.0

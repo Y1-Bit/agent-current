@@ -51,6 +51,10 @@ function step({ Text }, run, index) {
   const current = run.phase === 'done' ? STEPS.length : STEPS.findIndex((other) => other.phase === run.phase)
   const more = index <= current ? detail(run, phase) : ''
   const rest = more ? [Text({ dimColor: true, children: ['  ' + more] })] : []
+  // A run that had nothing to change went past these two.
+  if (index < current && !more && phase !== 'read' && phase !== 'check') {
+    return Text({ dimColor: true, wrap: 'truncate-end', children: ['– ' + label + '  not needed'] })
+  }
   if (index < current) return Text({ wrap: 'truncate-end', children: [Text({ color: 'success', children: ['✓ '] }), label, ...rest] })
   if (index > current) return Text({ dimColor: true, wrap: 'truncate-end', children: ['○ ' + label] })
   return Text({

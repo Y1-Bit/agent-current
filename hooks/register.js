@@ -1,8 +1,7 @@
 // Draws the progress of the setup skill above the prompt. Every step comes from something that really
 // happened: the skill was loaded, a rule was read, backup.sh or check-result.sh answered, a file on the
 // disk changed. Several files can change in one command, so the panel shows what happened one by one,
-// a moment later. It holds one call, once: the question to the person, if they have not seen the list of
-// files it is about. It changes no other call and no result.
+// a moment later. It changes no tool call and no result.
 import { drawPanel } from './panel.js'
 
 const PLUGIN = 'agent-current'
@@ -32,9 +31,6 @@ const running = (script) => new RegExp('(?:^|[;&|(\\n])\\s*(?:(?:ba)?sh\\s+)?(?:
 const BACKUP = running('backup\\.sh')
 const CHECK = running('check-result\\.sh')
 const OURS = /skills[\\/]setup\b/
-const NO_LIST =
-  'The person has not seen the list yet. First send it as a message: each file, new or existing, with what ' +
-  'changes in it, and each missing tool. Then ask this question again.'
 
 const fresh = () => ({
   // What is drawn
@@ -49,7 +45,6 @@ const fresh = () => ({
   queue: [],
   current: null,
   known: new Set(), // rules and files already put in the queue
-  isHeld: false, // the question was held back once
   root: '', // the project's folder
   before: new Map(), // path -> its text at the backup, null if there was no file
   isLooking: false,
@@ -153,21 +148,6 @@ function catchUp() {
   for (const step of run.queue.splice(0)) {
     step.start()
     step.end()
-  }
-}
-
-/** Whether Claude has written a list that names the files. True when that cannot be told. */
-async function hasSeenList($) {
-  try {
-    const messages = await $.session.messages({ last: 40 })
-    return messages.some(
-      ({ role, text }) =>
-        role === 'assistant' &&
-        /(?:AGENTS|CLAUDE|REVIEW)\.md/.test(text) &&
-        (text.match(/^[\s>]*(?:[-*|]|\d+\.)\s/gm) ?? []).length >= 2,
-    )
-  } catch {
-    return true
   }
 }
 
@@ -309,10 +289,6 @@ export function register(on) {
 
   on('tool.call', { tool: 'AskUserQuestion' }, async ($, e, next) => {
     if (!run || run.isOver) return next(e)
-    if (!run.isHeld && run.before.size === 0 && !(await hasSeenList($))) {
-      run.isHeld = true
-      return { deny: NO_LIST }
-    }
     catchUp()
     run.note = 'Waiting for your answer'
     show($)

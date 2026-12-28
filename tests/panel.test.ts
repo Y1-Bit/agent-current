@@ -21,11 +21,9 @@ const BACKUP = [
   'Backup: .agent-current/backup/2026-12-27-220000',
 ].join('\n')
 
-const LIST = { role: 'assistant', text: '**Files**\n- `AGENTS.md`: exists\n- `REVIEW.md`: new', toolUses: [] }
-
 // Answers the tools and the disk in Claude Code's place. `check` is what check-result.sh prints, and
 // `disk` holds the project's files, for a test to change.
-function stub(on, check = 'All files are fine', messages = [LIST]) {
+function stub(on, check = 'All files are fine') {
   const copies = '/work/.agent-current/backup/2026-12-27-220000/files/'
   const disk = new Map([
     [copies + 'AGENTS.md', 'old'],
@@ -34,7 +32,6 @@ function stub(on, check = 'All files are fine', messages = [LIST]) {
   ])
   on('skill.prompt', ($, e) => ({ text: e.text }))
   on('turn.complete', () => ({ text: '' }))
-  on('session.messages', () => ({ value: messages }))
   on('fs.read', ($, e) => (disk.has(e.path) ? { value: disk.get(e.path) } : { deny: 'no such file' }))
   on('tool.call', ($, e) => {
     if (e.tool !== 'Bash') return { result: 'ok' }
@@ -127,20 +124,16 @@ test('sees the files that the command with the backup wrote too', async ($, on) 
   expect(await ui.find({ type: 'Text', text: /1 of 3/ })).toBeDefined()
 })
 
-test('holds the question once when the list was not shown', async ($, on) => {
-  mock.clock(on)
-  stub(on, '', [{ role: 'assistant', text: 'Five files for AGENTS.md and others.', toolUses: [] }])
-  await $.skill.prompt(LOADED)
-  const question = { tool: 'AskUserQuestion', questions: [] } as const
-  expect((await $.tool.call(question)).deny).toMatch(/has not seen the list/)
-  expect((await $.tool.call(question)).deny).toBeUndefined()
-})
-
-test('asks at once when the list was shown', async ($, on) => {
-  mock.clock(on)
+test('does not claim a backup or files when there was nothing to change', async ($, on) => {
+  const clock = mock.clock(on)
   stub(on)
+  const ui = await $.ui.mount(BAND)
   await $.skill.prompt(LOADED)
-  expect((await $.tool.call({ tool: 'AskUserQuestion', questions: [] })).deny).toBeUndefined()
+  await $.tool.call(RUN_CHECK)
+  await clock.advance(1000)
+  expect(await ui.find({ type: 'Text', text: /is set up/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /– Back up  not needed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /– Write the files  not needed/ })).toBeDefined()
 })
 
 test('goes away when the turn ends halfway, and comes back with the next step', async ($, on) => {

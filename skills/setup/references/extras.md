@@ -138,7 +138,9 @@ variables on the site, under Settings, CI/CD, Variables, both masked and not pro
 access token with the scope `api`. Tell them that this job follows the docs of Claude Code and GitLab but
 was not tried on a real merge request, so the first one is the test.
 
-**Limits to report.** The review comments; it does not stop a merge. Requests from forks get no secret,
+**Limits to report.** On GitHub the first review comes after the workflow is merged: the action does not
+run on a pull request that adds or changes this workflow, and the job passes without a review. The review
+comments; it does not stop a merge. Requests from forks get no secret,
 so they are not reviewed: review them locally with `/code-review <number>`. Anybody who may push a branch
 can change the job and reach the token, so this fits repositories where those people are trusted. Each
 review counts toward the subscription's limits or the API bill.

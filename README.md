@@ -17,7 +17,7 @@ files and says what each of them really does. Run it again later to bring the pr
 
 ## Practices in this version
 
-Version 0.4.0. Sources and dates are in [practices.md](skills/setup/references/practices.md), changes in
+Version 0.5.0. Sources and dates are in [practices.md](skills/setup/references/practices.md), changes in
 the [changelog](CHANGELOG.md).
 
 | Practice | How you get it |
@@ -68,11 +68,11 @@ The plugin holds only the current practices. Earlier sets stay in earlier versio
 
 ```bash
 claude plugin marketplace remove agent-current   # only if it is already installed
-claude plugin marketplace add Y1-Bit/agent-current#v0.4.0
+claude plugin marketplace add Y1-Bit/agent-current#v0.5.0
 claude plugin install agent-current@agent-current
 ```
 
-It then stays on that version. To follow the latest again, do the same without `#v0.4.0`.
+It then stays on that version. To follow the latest again, do the same without `#v0.5.0`.
 
 ### Without the panel
 
@@ -120,7 +120,8 @@ Answer "Both" to get all of it.
 No. By default Claude reviews on your own sign-in. This is an
 instruction that Claude follows, so nothing stops a request that was opened without it. The review on the
 server covers those too. It needs a token that you create with `claude setup-token` and add yourself; the
-setup never asks for it. Without the token the job passes and says that nothing was reviewed. Requests from
+setup never asks for it. Without the token the job passes and says that nothing was reviewed.
+On GitHub it starts with the first pull request after the one that adds the job. Requests from
 forks get no token from GitHub, so review those locally.
 
 ## Outside tools

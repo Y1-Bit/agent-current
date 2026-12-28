@@ -58,28 +58,31 @@ Extras, only if the person ticks them (`references/extras.md`):
 | Principles: `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md` | both | the project has users or several people, and none of these files |
 | A speed target | both | speed matters to its users and nothing measures it |
 
-## 2. Show the list, then ask
+## 2. Ask, with the list in the question
 
 **Nothing to change** (an earlier run left its blocks and every file already follows its template):
 do not ask, back up or write. Say that the project is up to date, name in one line each the extras and
 tools it does not have, and stop.
 
-Otherwise do two things, in this order.
+Otherwise ask with AskUserQuestion, and **put the list into the text of the first question**. Claude Code
+folds a message sent before a question into a short summary, so a list there is not seen. Do not send it as
+a message as well. Every file has its own short line, and so does every missing tool with its install
+command. No Markdown, no summary such as "5 files, 1 tool missing". The question itself comes last:
 
-**First, send the list as a message.** The person decides by it, and a summary such as "5 files, 1 tool
-missing" does not replace it. Every file has its own line, and so does every missing tool with what it
-catches here and its install command:
+```
+Files:
+• AGENTS.md: new, with the project's commands and our rules
+• CLAUDE.md: exists; your 4 rules stay, one line is added at the top
+• docs/COORDINATOR.md: new, only for work in the cloud
 
-> **Files**
-> - `AGENTS.md`: new, with the project's commands and our rules
-> - `CLAUDE.md`: exists; your 4 rules stay, one line is added at the top
-> - `docs/COORDINATOR.md`: new, only if Claude works here in the cloud
->
-> **Missing tools**
-> - ESLint catches unused variables and wrong calls: `npm install --save-dev eslint`
-> - Sentry is used here, but Claude cannot read it: `claude mcp add …`
+Missing tools:
+• ESLint, catches unused variables and wrong calls: npm install --save-dev eslint
+• Sentry is used here, but Claude cannot read it: claude mcp add …
 
-**Then ask** with AskUserQuestion, only what is still open. First call:
+Where does Claude work on this project?
+```
+
+Ask only what is still open. First call:
 
 1. **Where does Claude work on this project?** The answer decides what is offered next.
    - **On a computer** (first): the terminal, the desktop app, an editor. Claude reviews before each
@@ -101,6 +104,8 @@ into the first call:
 1. Which extras to include, up to four, several can be ticked. For the review on the server say what it
    costs: a token that the person adds, and the limits of their subscription or API billing for each request.
 2. Whether to write principles or a speed target, if either is worth offering.
+
+If nothing is open at all, send the list as a message and go on.
 
 `docs/COORDINATOR.md` is written only for **In the cloud** or **Both**, and only with a remote on github.com.
 
@@ -156,6 +161,8 @@ Short, in this order:
   instructions if it was written, protect the default branch, and for the review on the server the
   commands from `references/extras.md`. Never ask for a token, read one or write one into a file: the
   person types it in their own terminal or on the site;
+- **if the review on the server was added on GitHub**: the pull request that brings the review file is not
+  reviewed itself, although its check turns green. The first real review comes on the next one;
 - at most one recurring chore that fits this project, such as a weekly update of the docs or a look at
   flaky tests, with the `/schedule` line that sets it up. Do not set it up yourself;
 - what you could not run or were not sure of;
