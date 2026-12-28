@@ -4,6 +4,13 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.5.1
+
+- Fixed: on GitHub the review on the server stopped after its first comment on a pull request. It is now told
+  to look again after each push, without repeating a finding.
+- Fixed: the command it runs leaves out general security problems unless a project's rules ask for them. It is
+  now told that `REVIEW.md` counts as such rules.
+
 ## 0.5.0
 
 - Changed: the review is local by default, with no token, on GitHub and GitLab. The job on the server is an
