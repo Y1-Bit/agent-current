@@ -155,7 +155,8 @@ name. Read its `files.md`, say what will come back and what will go, and wait fo
 
 1. Make a new folder `replaced-<date-time>/` inside it. Never write into one that exists.
 2. Move the present version of each file that `files.md` names into it, so that nothing is lost.
-3. Copy the files from `files/` back to their places. A file that did not exist before the setup only moves.
+3. Copy the files from `files/` back to their places with `cp -pP`, as in the backup, making the folder first if
+   it is gone. A file that did not exist before the setup only moves.
 4. Remove the folders that `files.md` names as new, the innermost first, and only while they are empty. A folder
    with anything in it stays.
 
