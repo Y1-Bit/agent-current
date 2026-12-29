@@ -58,7 +58,8 @@ Claude Code and git.
 
 ## If something goes wrong
 
-- **Undo everything**: ask Claude to undo the setup. It puts the copies back and deletes nothing.
+- **Undo everything**: ask Claude to undo the setup. It puts the copies back and deletes no file: what was
+  there moves into the folder of the backup.
 - **A question or a bug**: [open an issue](https://github.com/Y1-Bit/agent-current/issues).
 - **A security problem**: [report it privately](https://github.com/Y1-Bit/agent-current/security/advisories/new).
 

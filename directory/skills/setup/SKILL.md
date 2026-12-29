@@ -111,10 +111,12 @@ plain copy commands that the person can read and approve:
 
 1. Make a new folder `.agent-current/backup/<date-time>/`. Never write into one that exists.
 2. Put a `.gitignore` with the single line `*` into `.agent-current/backup/`, so that copies stay out of git.
-3. Copy each file that exists into `files/` in the new folder, under its path in the project. Copy a
-   symbolic link as a link.
+3. Copy each file that exists into `files/` in the new folder, under its path in the project: first make the
+   folder for it, then `cp -pP`, which keeps the rights of the file and copies a symbolic link as a link. Use
+   no option that only one system has, such as `--parents`.
 4. Compare each copy with the original.
-5. Write `files.md` in the new folder: which files were copied, and which did not exist before.
+5. Write `files.md` in the new folder: which files were copied, which files and folders did not exist before,
+   and, if a tool will be installed, its name and whether the folder of installed packages was there.
 
 If a step fails, change nothing in the project and tell the person why. If you later need a file that was
 not on the list, copy it into the folder of this same run before you change it, and add it to `files.md`.
@@ -171,6 +173,12 @@ name. Read its `files.md`, say what will come back and what will go, and wait fo
 1. Make a new folder `replaced-<date-time>/` inside it. Never write into one that exists.
 2. Move the present version of each file that `files.md` names into it, so that nothing is lost.
 3. Copy the files from `files/` back to their places. A file that did not exist before the setup only moves.
+
+4. Remove the folders that `files.md` names as new, the innermost first, and only while they are empty. A folder
+   with anything in it stays.
+5. If a tool was installed, its packages are still there. Offer to run the project's own install command, which
+   brings them in line with the restored lockfile. If the folder of packages was new, offer to move it into
+   `replaced-<date-time>/` instead.
 
 Touch nothing else. If there is no `files.md`, the full version of the plugin made this backup: show the person its
 `restore` script and let them decide.

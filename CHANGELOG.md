@@ -4,6 +4,11 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.5.4
+
+- Fixed in the version for Anthropic's directory: the undo also takes away the empty folders that the setup made,
+  and offers to bring installed packages in line. The backup uses only options of `cp` that macOS has too.
+
 ## 0.5.3
 
 - Replaced: the version for Anthropic's plugin directory is now `directory/`, not `skills/`. The directory takes

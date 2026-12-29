@@ -1,7 +1,7 @@
 {
   "name": "agent-current",
   "displayName": "Agent Current",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Sets up a project for Claude Code: writes AGENTS.md, CLAUDE.md, REVIEW.md, a pull request template and a verify skill from current practices with dated sources, after a backup.",
   "author": { "name": "Y1-Bit", "url": "https://github.com/Y1-Bit" },
   "homepage": "https://github.com/Y1-Bit/agent-current",

@@ -17,7 +17,7 @@ files and says what each of them really does. Run it again later to bring the pr
 
 ## Practices in this version
 
-Version 0.5.3. Sources and dates are in [practices.md](skills/setup/references/practices.md), changes in
+Version 0.5.4. Sources and dates are in [practices.md](skills/setup/references/practices.md), changes in
 the [changelog](CHANGELOG.md).
 
 | Practice | How you get it |
@@ -68,11 +68,11 @@ The plugin holds only the current practices. Earlier sets stay in earlier versio
 
 ```bash
 claude plugin marketplace remove agent-current   # only if it is already installed
-claude plugin marketplace add Y1-Bit/agent-current#v0.5.3
+claude plugin marketplace add Y1-Bit/agent-current#v0.5.4
 claude plugin install agent-current@agent-current
 ```
 
-It then stays on that version. To follow the latest again, do the same without `#v0.5.3`.
+It then stays on that version. To follow the latest again, do the same without `#v0.5.4`.
 
 ### Without the panel
 
