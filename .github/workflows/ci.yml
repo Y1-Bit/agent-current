@@ -27,6 +27,8 @@ jobs:
         timeout-minutes: 5
       - run: bash tests/on-stop.sh
         timeout-minutes: 5
+      - run: bash tests/directory.sh
+        timeout-minutes: 5
   # On its own, because GitHub often has no free macOS machine and cancels the job after 15 minutes. The Intel
   # machines have a shorter queue than the arm64 ones behind macos-latest; GitHub keeps this image until
   # November 2027.
@@ -44,7 +46,7 @@ jobs:
           persist-credentials: false
       - run: npm install --global @anthropic-ai/claude-code
       - run: claude plugin validate .
-      - run: claude plugin validate ./skills --profile directory --strict
+      - run: claude plugin validate ./directory --profile directory --strict
       - run: claude plugin test
   # The one check that branch rules ask for, so that they stay the same when the jobs above change.
   check:

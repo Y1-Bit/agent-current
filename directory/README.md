@@ -10,9 +10,10 @@ practices come from recent articles, and each one links to its source with a dat
 Open your project in Claude Code and type one of these, or ask in your own words:
 
 - `/agent-current:setup`: asks where Claude works on the project, then sets it up.
-- `/agent-current:setup local`: for work on a computer. Offers deny rules and a Stop hook that runs your checks.
-- `/agent-current:setup cloud`: for work in the cloud. Offers a review job on GitHub or GitLab.
+- `/agent-current:setup local`: for work on a computer. Offers deny rules.
+- `/agent-current:setup cloud`: for work in a Claude Project. Writes the text for its instructions.
 - "Set up this project for Claude Code and keep the rules I already have."
+- "Undo the setup of agent-current."
 
 Run it again after an update of the plugin. It changes only its own part of the files, and asks nothing if
 there is nothing to change.
@@ -33,46 +34,36 @@ keeps your rules and puts these beside them, **Overwrite** replaces the files, *
 These are written or installed only if you tick them:
 
 - deny and ask rules in `.claude/settings.json`, which make Claude stricter and allow nothing new;
-- `scripts/check.sh` and a Stop hook in your project that runs it each time Claude finishes;
-- a review job for GitHub Actions or GitLab CI;
 - a missing linter, type checker or test runner, with your package manager;
 - short documents with principles, and a speed target.
 
 ## What it runs
 
-- `backup.sh` copies every file that will change to `.agent-current/backup/` in your project and writes a
-  `restore.sh` there, which undoes the setup.
-- `check-result.sh` looks for mistakes in the files that were written.
-- The commands of your own project that it wrote down, such as its tests, to see that they work.
+The plugin is text only: instructions and templates. It has no scripts, hooks or servers, and it approves no
+tool for itself, so Claude Code asks you as usual. During a setup Claude runs:
 
-The skill may run its two scripts without asking each time. Everything else goes through Claude Code's
-usual permissions. The plugin itself contains no hooks and no servers.
+- plain copy commands, which put every file that will change into `.agent-current/backup/` in your project;
+- the commands of your own project that it wrote down, such as its tests, to see that they work;
+- the package manager of your project, only if you agreed to install a missing tool.
 
 ## Privacy
 
 The plugin collects nothing, has no server and sends nothing to its author. Everything it writes stays in
-your project. Claude reads the project's files as in any other session. Claude may open a tool's own page to
-find its install command, and a tool that you agree to install is downloaded by your package manager.
-
-The review job, if you tick it, runs in your own GitHub or GitLab and sends each change to Claude with a
-token that you create and add yourself. The setup never asks for the token, reads it or stores it.
+your project. Claude reads the project's files as in any other session, and may open a tool's own page to
+find out how to install it.
 
 ## What it needs
 
-Claude Code and git. On Windows the scripts need Git Bash, which comes with
-[Git for Windows](https://gitforwindows.org). `jq` is used to check settings files if it is installed.
+Claude Code and git.
 
 ## If something goes wrong
 
-- **Undo everything**: run the `restore.sh` command that the setup printed at the end.
+- **Undo everything**: ask Claude to undo the setup. It puts the copies back and deletes nothing.
 - **A question or a bug**: [open an issue](https://github.com/Y1-Bit/agent-current/issues).
 - **A security problem**: [report it privately](https://github.com/Y1-Bit/agent-current/security/advisories/new).
 
-The same skill with a panel that draws the progress is in the
-[repository](https://github.com/Y1-Bit/agent-current). To install that one from Claude Code:
+## The full version
 
-```
-/plugin install agent-current --marketplace Y1-Bit/agent-current
-```
-
-If you have both, Claude Code uses that one.
+The [repository](https://github.com/Y1-Bit/agent-current) also has a version with a panel that draws the
+progress, a script that makes the backup and restores it, a Stop hook that runs your checks, and a review of
+every pull request on GitHub or GitLab. If you have both, Claude Code uses that one.
