@@ -1,8 +1,3 @@
----
-name: verify
-description: Runs {{project name}} and shows that a change works for a user. Use after a change and before a pull request.
----
-
 # Show that a change works
 
 From a fresh clone, without a screen, with test data only.

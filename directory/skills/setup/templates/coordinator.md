@@ -21,7 +21,7 @@ Repositories: {{owner/name}}. Start work from `{{default branch}}`.
 ## When a task is done
 
 1. The project's checks pass: `{{command}}`.
-2. The change was shown working with the `verify` skill.
+2. The change was shown working by `docs/VERIFY.md`.
 3. `/code-review` was run and everything Important is fixed.
 4. The pull request follows the repository's template, with the risk level from `REVIEW.md`.
 5. The thread's report shows the output of the checks. "It should work" is not done.
