@@ -6,8 +6,15 @@ or removed, with the source.
 
 ## 0.5.4
 
-- Fixed in the version for Anthropic's directory: the undo also takes away the empty folders that the setup made,
-  and offers to bring installed packages in line. The backup uses only options of `cp` that macOS has too.
+The full plugin did not change. In the version for Anthropic's directory:
+
+- Removed: installing missing tools, deny and ask rules in `.claude/settings.json`, looking up pages, connections
+  to services, and links in the files it writes. It now writes Markdown files in the project and nothing else.
+- Replaced: the `verify` skill is now a plain file, `docs/VERIFY.md`.
+- Changed: nothing is written without a yes, also in an empty project, and the project's tests run only after one.
+  The list of files says what Overwrite takes out.
+- Fixed: the undo also takes away the empty folders that the setup made. The backup uses only options of `cp` that
+  macOS has too.
 
 ## 0.5.3
 

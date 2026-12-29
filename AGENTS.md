@@ -15,9 +15,10 @@ A Claude Code plugin: one skill (`skills/setup/`) that writes a project's agent 
 - A source older than six months is not allowed. Open a source before you cite it.
 - The scripts run in bash 3.2 and in Git Bash: no `declare -A`, `mapfile`, `readlink -f` or GNU-only flags.
 - `$` can be passed only to functions declared at the top of `hooks/register.js`; validation fails otherwise.
-- `directory/` is the plugin for Anthropic's directory. It may hold no scripts, no `allowed-tools` and no text
-  that handles tokens; `tests/directory.sh` checks that. Its own `SKILL.md` and `extras.md` are shorter, the
-  other texts are copies: change them in `skills/setup/` and copy. The directory follows `main`.
+- `directory/` is the plugin for Anthropic's directory. It writes Markdown in the project and nothing else: no
+  scripts, `allowed-tools`, tokens, installs, settings or web addresses in the skill; `tests/directory.sh`
+  checks that. `review.md` and `pull-request.md` are copies, the other texts are shorter and changed by hand
+  when `skills/setup/` changes. The directory follows `main`.
 - The panel shows only what really happened. Do not add steps that are not tied to an event.
 - This repository uses its own setup, so two sets of the same files lie here. `AGENTS.md`, `REVIEW.md`,
   `docs/COORDINATOR.md`, `.claude/` and `.github/` are for work on this repository. `skills/setup/templates/`

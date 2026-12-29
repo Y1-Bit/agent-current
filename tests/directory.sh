@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # directory/, the plugin for Anthropic's directory: what its portal refuses from an organization that is not
-# verified is not there, and the texts it shares with the full plugin are the same.
+# verified is not there, and it holds the same rules as the full plugin.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bad=0
@@ -28,11 +28,19 @@ refuse "a command that downloads and runs" '(curl|wget|npx|bunx|uvx)[[:space:]]|
 refuse "a script of the full plugin" 'CLAUDE_SKILL_DIR|CLAUDE_PLUGIN_ROOT|[a-z-]+\.sh([^a-z]|$)'
 refuse "a line that Claude Code runs by itself" '!`'
 refuse "a file attached by an @ before a dot" '(^|[^`])@\.'
+# The directory's policy review refused 0.5.3 without naming a line. These are the likely reasons.
+refuse "a settings file or a skill for Claude Code" '\.claude/(settings|skills)|permissions'
+refuse "an install command" 'install command|package manager|(npm|pnpm|yarn|pip|brew|cargo|gem) (install|add|i)([^a-z]|$)|/plugin|plugin (install|marketplace)'
+lines=$(grep -rnE 'https?://' directory/skills || true)
+[ -z "$lines" ] || problem "a web address in the skill, which Claude could open for instructions:
+$lines"
 
 same() { cmp -s "skills/setup/$1" "directory/skills/setup/$2" || problem "directory/skills/setup/$2: not the same as skills/setup/$1, copy it"; }
-same references/merging.md references/merging.md
-same templates/agents.md templates/project-rules.md
-for name in review coordinator pull-request verify; do same "templates/$name.md" "templates/$name.md"; done
+for name in review pull-request; do same "templates/$name.md" "templates/$name.md"; done
+# The other texts are shorter here, but the rules for agents have to be the same ones.
+rules() { grep -oE '^- \*\*[^*]+\*\*' "$1"; }
+[ "$(rules skills/setup/templates/agents.md)" = "$(rules directory/skills/setup/templates/project-rules.md)" ] ||
+  problem "project-rules.md: not the same rules as skills/setup/templates/agents.md"
 cmp -s LICENSE directory/LICENSE || problem "directory/LICENSE: not the same as LICENSE"
 
 version() { sed -n 's/^ *"version": "\(.*\)",*$/\1/p' "$1/.claude-plugin/plugin.json"; }

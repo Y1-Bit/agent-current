@@ -79,7 +79,8 @@ It then stays on that version. To follow the latest again, do the same without `
 Only the skill: `npx skills add Y1-Bit/agent-current --skill setup`.
 
 The folder `directory/` is a smaller version for Anthropic's plugin directory, which takes no scripts and no
-hooks from most authors. It writes the same files, without the Stop hook and the review on the server.
+hooks from most authors. It only writes Markdown files in the project: no Stop hook, no review on the server, no
+deny rules, no installing of missing tools, and a plain `docs/VERIFY.md` instead of the `verify` skill.
 
 ## Your own rules
 

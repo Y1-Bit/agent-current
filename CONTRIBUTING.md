@@ -15,7 +15,7 @@ Open an issue with the "Propose a practice" form, or a pull request. A practice 
 
 In the pull request, change together:
 
-- the template or the extra in `skills/setup/`, and its copy in `directory/`;
+- the template or the extra in `skills/setup/`, and its counterpart in `directory/`;
 - its row in `skills/setup/references/practices.md`, with the link and the date;
 - the table "Practices in this version" in `README.md`;
 - `CHANGELOG.md`: added, replaced or removed.
