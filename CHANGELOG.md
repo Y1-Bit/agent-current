@@ -4,6 +4,13 @@ Each version holds one set of practices: the current one. When an article replac
 one leaves the templates and stays in the earlier version. Every entry says what was added, replaced
 or removed, with the source.
 
+## 0.5.3
+
+- Replaced: the version for Anthropic's plugin directory is now `directory/`, not `skills/`. The directory takes
+  no scripts and no pre-approved commands from an organization that is not verified, so this version is text
+  only: Claude makes the backup with copy commands, and there is no Stop hook and no review on the server. The
+  full plugin did not change.
+
 ## 0.5.2
 
 - Added: `skills/` is also a plugin of its own, without the panel, for Anthropic's plugin directory. It is the
